@@ -154,8 +154,11 @@ export function resolveItem(gcItem: GcItemInput): ResolvedItemData | null {
   }
 
   // 2. Music kits: music_index (attribute 166)
+  // StatTrak kits live under `<id>_st`; some kits only exist as StatTrak.
   if (musicIndex && musicIndex > 0) {
-    const kit = data.music_kits[String(musicIndex)];
+    const kit =
+      (hasAttribute(gcItem, 80) && data.music_kits[`${musicIndex}_st`]) ||
+      data.music_kits[String(musicIndex)];
     if (kit) return makeResult(kit, gcItem, 'music_kit');
   }
 

@@ -154,6 +154,33 @@ describe('resolveItem', () => {
     expect(typeof result!.marketable).toBe('boolean');
   });
 
+  // 2b. Music kit — StatTrak
+  it('resolves a StatTrak music kit to its _st entry', () => {
+    const stKey = Object.keys(data.music_kits).find(
+      k => k.endsWith('_st') && data.music_kits[k.replace('_st', '')],
+    )!;
+    const kitId = Number(stKey.replace('_st', ''));
+    const result = resolveItem({
+      def_index: 1314,
+      attribute: [makeAttr(166, kitId), makeAttr(80, 0)],
+    });
+    expect(result).not.toBeNull();
+    expect(result!.name).toBe(data.music_kits[stKey].name);
+    expect(result!.name).not.toBe(data.music_kits[String(kitId)].name);
+  });
+
+  // 2c. Music kit — StatTrak-only kit (e.g. Skog, III-Arena)
+  it('resolves a StatTrak-only music kit', () => {
+    const result = resolveItem({
+      def_index: 1314,
+      quality: 9,
+      attribute: [makeAttr(166, 38), makeAttr(80, 0), makeAttr(81, 1)],
+    });
+    expect(result).not.toBeNull();
+    expect(result!.entity).toBe('music_kit');
+    expect(result!.name).toBe(data.music_kits['38_st'].name);
+  });
+
   // 3. Highlight (souvenir charm)
   it('resolves a highlight by attribute 314', () => {
     const hlId = firstKey(data.highlights);
