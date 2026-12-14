@@ -24,7 +24,8 @@ const SINGULAR = {
   keys: 'key',
   sticker_slabs: 'sticker slab',
   tools: 'tool',
-  pets: 'pet'
+  pets: 'pet',
+  base_weapons: 'stock weapon'
 };
 
 const MAX_LISTED = 15;

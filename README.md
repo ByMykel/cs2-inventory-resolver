@@ -75,6 +75,9 @@ resolveItem({ def_index: 4681, style: 9, attribute: pet });
 
 Pets without styles (the egg and the chick) are resolved by their pet id only.
 
+Stock weapons (no `paint_index`), such as a default MAC-10 with a sticker applied,
+resolve as the weapon itself with entity `weapon`.
+
 Returns `null` if the item could not be identified.
 
 #### Input (`GcItemInput`)
@@ -95,7 +98,7 @@ Returns `null` if the item could not be identified.
 |-------|------|-------------|
 | `name` | `string` | Decorated item name |
 | `image` | `string` | Image URL |
-| `entity` | `ItemEntity` | Item type (`skin`, `crate`, `key`, `collectible`, etc.) |
+| `entity` | `ItemEntity` | Item type (`skin`, `weapon`, `crate`, `key`, `collectible`, etc.) |
 | `rarity` | `{id, name, color} \| null` | Rarity info or `null` |
 | `marketable` | `boolean` | Whether the item is marketable on Steam |
 | `status` | `TradeStatus` | Trade state of this instance (see below) |

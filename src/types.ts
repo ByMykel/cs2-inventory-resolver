@@ -1,6 +1,7 @@
 /** Possible CS2 item entity types returned by {@link resolveItem}. */
 export type ItemEntity =
   | 'skin'
+  | 'weapon'
   | 'music_kit'
   | 'highlight'
   | 'keychain'
@@ -108,4 +109,5 @@ export interface InventoryData {
   sticker_slabs: Record<string, ItemEntry>;
   tools: Record<string, ItemEntry>;
   pets: Record<string, ItemEntry>;
+  base_weapons: Record<string, ItemEntry>;
 }

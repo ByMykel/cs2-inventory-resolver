@@ -7,6 +7,12 @@ const TRADE_PROTECTED_ESCROW_DATE = 312;
 /** The item def_index shared by every sticker slab. */
 const STICKER_SLAB_DEF_INDEX = 1355;
 
+/** The item def_index shared by every sticker. */
+const STICKER_DEF_INDEX = 1209;
+
+/** The item def_index shared by every patch. */
+const PATCH_DEF_INDEX = 4609;
+
 /** The item def_index shared by every pet. */
 const PET_DEF_INDEX = 4681;
 
@@ -120,9 +126,10 @@ function makeResult(
  * 10. Collectibles (by `def_index`)
  * 11. Agents (by `def_index`)
  * 12. Tools (by `def_index`)
- * 13. Sticker slabs (by `stickers[0].sticker_id`, only for `def_index` 1355)
- * 14. Patches (by `stickers[0].sticker_id`)
- * 15. Stickers (by `stickers[0].sticker_id`)
+ * 13. Stock weapons (by `def_index`, only without a `paint_index`)
+ * 14. Sticker slabs (by `stickers[0].sticker_id`, only for `def_index` 1355)
+ * 15. Patches (by `stickers[0].sticker_id`, only for `def_index` 4609)
+ * 16. Stickers (by `stickers[0].sticker_id`, only for `def_index` 1209)
  *
  * @param gcItem - The raw GC item to resolve.
  * @returns The resolved item data, or `null` if the item could not be identified.
@@ -228,23 +235,33 @@ export function resolveItem(gcItem: GcItemInput): ResolvedItemData | null {
   const tool = data.tools[defIdx];
   if (tool) return makeResult(tool, gcItem, 'tool');
 
+  // 13. Stock weapons (an unknown skin must not resolve as stock)
+  if (!gcItem.paint_index) {
+    const weapon = data.base_weapons[defIdx];
+    if (weapon) return makeResult(weapon, gcItem, 'weapon');
+  }
+
   if (gcItem.stickers?.length) {
     const stickerId = gcItem.stickers[0].sticker_id;
     if (stickerId) {
-      // 13. Sticker slabs: slabs share their id with the applied sticker of the
+      // 14. Sticker slabs: slabs share their id with the applied sticker of the
       // same design, so only def_index 1355 may resolve to a slab.
       if (gcItem.def_index === STICKER_SLAB_DEF_INDEX) {
         const slab = data.sticker_slabs[String(stickerId)];
         if (slab) return makeResult(slab, gcItem, 'sticker_slab');
       }
 
-      // 14. Patches (checked before stickers)
-      const patch = data.patches[String(stickerId)];
-      if (patch) return makeResult(patch, gcItem, 'patch');
+      // 15. Patches
+      if (gcItem.def_index === PATCH_DEF_INDEX) {
+        const patch = data.patches[String(stickerId)];
+        if (patch) return makeResult(patch, gcItem, 'patch');
+      }
 
-      // 15. Stickers
-      const sticker = data.stickers[String(stickerId)];
-      if (sticker) return makeResult(sticker, gcItem, 'sticker');
+      // 16. Stickers
+      if (gcItem.def_index === STICKER_DEF_INDEX) {
+        const sticker = data.stickers[String(stickerId)];
+        if (sticker) return makeResult(sticker, gcItem, 'sticker');
+      }
     }
   }
 

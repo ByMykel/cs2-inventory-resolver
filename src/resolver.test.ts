@@ -319,7 +319,7 @@ describe('resolveItem', () => {
   // 12. Patch
   it('resolves a patch by stickers[0].sticker_id', () => {
     const patchId = firstKey(data.patches);
-    const result = resolveItem({def_index: 50000, stickers: [{sticker_id: patchId}]});
+    const result = resolveItem({def_index: 4609, stickers: [{sticker_id: patchId}]});
     expect(result).not.toBeNull();
     expect(result!.entity).toBe('patch');
     expect(result!.name).toBe(data.patches[String(patchId)].name);
@@ -417,13 +417,58 @@ describe('resolveItem — priority', () => {
     expect(result!.entity).toBe('sticker_slab');
   });
 
-  it('patch takes priority over sticker when sticker_id matches both', () => {
-    const patchKeys = Object.keys(data.patches);
-    const overlapping = patchKeys.find(k => data.stickers[k]);
-    if (overlapping) {
-      const result = resolveItem({def_index: 50000, stickers: [{sticker_id: Number(overlapping)}]});
-      expect(result!.entity).toBe('patch');
-    }
+  it('only sticker and patch items resolve by their applied sticker_id', () => {
+    const stickerId = firstKey(data.stickers);
+    const patchId = firstKey(data.patches);
+    expect(resolveItem({def_index: 50000, stickers: [{sticker_id: stickerId}]})).toBeNull();
+    expect(resolveItem({def_index: 50000, stickers: [{sticker_id: patchId}]})).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Stock weapons
+// ---------------------------------------------------------------------------
+describe('resolveItem — stock weapons', () => {
+  it('resolves a real stock MAC-10 GC item with an applied sticker', () => {
+    const result = resolveItem({
+      def_index: 17,
+      quality: 4,
+      style: null,
+      stickers: [{sticker_id: 6981}],
+      attribute: [makeAttr(113, 6981), makeAttr(290, 2)],
+    });
+    expect(result).toEqual({
+      name: 'MAC-10',
+      image: data.base_weapons['17'].image,
+      entity: 'weapon',
+      rarity: {id: 'rarity_default_weapon', name: 'Stock', color: '#ded6cc'},
+      marketable: false,
+      status: 'tradable',
+      trade_hold_expires: null,
+    });
+  });
+
+  it('resolves a stock weapon without stickers', () => {
+    const result = resolveItem({def_index: 23, paint_index: 0});
+    expect(result!.name).toBe('MP5-SD');
+    expect(result!.entity).toBe('weapon');
+  });
+
+  it('a painted weapon with an unknown skin resolves to null', () => {
+    const result = resolveItem({
+      def_index: 17,
+      paint_index: 999999,
+      stickers: [{sticker_id: 6981}],
+    });
+    expect(result).toBeNull();
+  });
+
+  it('covers every non-knife, non-glove weapon that has skins', () => {
+    const missing = Object.entries(data.skins)
+      .filter(([, skins]) => !Object.values(skins)[0].name.startsWith('★'))
+      .map(([defIndex]) => defIndex)
+      .filter(defIndex => !data.base_weapons[defIndex]);
+    expect(missing).toEqual([]);
   });
 });
 
