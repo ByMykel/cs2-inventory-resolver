@@ -43,8 +43,8 @@ resolveItem({ def_index: 7, paint_index: 282, paint_wear: 0.30 });
 //      entity: "skin",
 //      rarity: { id: "rarity_legendary_weapon", name: "Classified", color: "#d32ce6" },
 //      marketable: true,
-//      status: "tradable",
-//      trade_hold_expires: null
+//      restriction: null,
+//      restriction_expires: null
 //    }
 
 // StatTrak skin (attribute 80 present)
@@ -64,8 +64,8 @@ resolveItem({ def_index: 1203 });
 //      entity: "key",
 //      rarity: null,
 //      marketable: true,
-//      status: "tradable",
-//      trade_hold_expires: null
+//      restriction: null,
+//      restriction_expires: null
 //    }
 
 // Pet (def_index 4681): pet id from attribute 296, breed color from `style`
@@ -102,30 +102,32 @@ Returns `null` if the item could not be identified.
 | `entity` | `ItemEntity` | Item type (`skin`, `weapon`, `crate`, `key`, `collectible`, etc.) |
 | `rarity` | `{id, name, color} \| null` | Rarity info or `null` |
 | `marketable` | `boolean` | Whether the item is marketable on Steam |
-| `status` | `TradeStatus` | Trade state of this instance (see below) |
-| `trade_hold_expires` | `string \| null` | ISO 8601 trade-hold expiry, or `null` |
+| `restriction` | `Restriction \| null` | What currently blocks this instance, or `null` (see below) |
+| `restriction_expires` | `string \| null` | ISO 8601 restriction expiry, or `null` |
 
-#### Trade status (`TradeStatus`)
+#### Restriction (`Restriction`)
 
-Derived from attribute `312` (`trade_protected_escrow_date`). Items that are not
-`'tradable'` cannot be moved into or out of a storage unit.
+Derived from attribute `312` (`trade_protected_escrow_date`). Restricted
+items cannot be moved into or out of a storage unit.
 
-| Value | Meaning | `trade_hold_expires` |
+`null` does not mean the item can be traded: medals and coins never can.
+
+| Value | Meaning | `restriction_expires` |
 |-------|---------|--------------------|
-| `'tradable'` | No hold — freely tradable and movable (attribute absent) | `null` |
+| `null` | Not listed or on hold (attribute absent) | `null` |
 | `'market_listed'` | Listed on the Steam Community Market, kept in the inventory until it sells (attribute is `0`) | `null` |
-| `'trade_hold'` | Under a trade-protection / escrow hold (attribute is a future timestamp) | ISO date |
+| `'trade_protected'` | Under a trade-protection / escrow hold (attribute is a future timestamp) | ISO date |
 
 ```ts
 const escrow = Buffer.alloc(4);
 escrow.writeUInt32LE(Math.floor(new Date('2026-09-01T12:00:00Z').getTime() / 1000));
 
 resolveItem({ def_index: 7, paint_index: 282, paint_wear: 0.30, attribute: [{ def_index: 312, value_bytes: escrow }] });
-// => { ..., status: "trade_hold", trade_hold_expires: "2026-09-01T12:00:00.000Z" }
+// => { ..., restriction: "trade_protected", restriction_expires: "2026-09-01T12:00:00.000Z" }
 
 // An escrow date of 0 means the item is listed on the Market
 resolveItem({ def_index: 7, paint_index: 282, paint_wear: 0.30, attribute: [{ def_index: 312, value_bytes: Buffer.alloc(4) }] });
-// => { ..., status: "market_listed", trade_hold_expires: null }
+// => { ..., restriction: "market_listed", restriction_expires: null }
 ```
 
 ### `getAttributeUint32(item, attrDefIndex)`

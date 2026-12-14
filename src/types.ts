@@ -17,19 +17,17 @@ export type ItemEntity =
   | 'sticker_slab';
 
 /**
- * Current trade state of a specific item instance, derived from attribute 312
+ * What currently blocks a specific item instance, derived from attribute 312
  * (`trade_protected_escrow_date`).
  *
- * - `'tradable'` — no hold; the item can be freely traded and moved to/from storage.
  * - `'market_listed'` — listed on the Steam Community Market and kept in the
  *   inventory until it sells (escrow date is `0`).
- * - `'trade_hold'` — under a trade-protection / escrow hold (escrow date is a
+ * - `'trade_protected'` — under a trade-protection / escrow hold (escrow date is a
  *   future timestamp).
  *
- * Items that are `'market_listed'` or `'trade_hold'` cannot be moved into or out
- * of a storage unit.
+ * Restricted items cannot be moved into or out of a storage unit.
  */
-export type TradeStatus = 'tradable' | 'market_listed' | 'trade_hold';
+export type Restriction = 'market_listed' | 'trade_protected';
 
 /** The resolved information for a CS2 inventory item. */
 export interface ResolvedItemData {
@@ -43,13 +41,16 @@ export interface ResolvedItemData {
   rarity: {id: string; name: string; color: string} | null;
   /** Whether the item is marketable on the Steam Community Market. */
   marketable: boolean;
-  /** Current trade state of this specific item instance. See {@link TradeStatus}. */
-  status: TradeStatus;
   /**
-   * When a trade hold expires, as an ISO 8601 string, or `null`.
-   * Always `null` for `'tradable'` and `'market_listed'` (held until sold).
+   * What currently blocks this item instance, or `null`. See {@link Restriction}.
+   * `null` does not mean the item can be traded: medals and coins never can.
    */
-  trade_hold_expires: string | null;
+  restriction: Restriction | null;
+  /**
+   * When the restriction expires, as an ISO 8601 string, or `null`.
+   * Always `null` for `'market_listed'` (held until sold).
+   */
+  restriction_expires: string | null;
 }
 
 /**

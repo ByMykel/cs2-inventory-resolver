@@ -1,4 +1,4 @@
-import type {GcItemInput, ItemEntry, ResolvedItemData, TradeStatus} from './types.js';
+import type {GcItemInput, ItemEntry, ResolvedItemData, Restriction} from './types.js';
 import {getData} from './data-loader.js';
 
 /** The `trade_protected_escrow_date` attribute def_index. */
@@ -20,25 +20,25 @@ const PATCH_DEF_INDEX = 4609;
 const PET_DEF_INDEX = 4681;
 
 /**
- * Derive the trade state of an item instance from attribute 312
+ * Derive the restriction of an item instance from attribute 312
  * (`trade_protected_escrow_date`).
  *
- * - Attribute absent → `'tradable'`.
+ * - Attribute absent → `null`.
  * - Attribute present and `0` → `'market_listed'` (listed on the Steam
  *   Community Market, kept in inventory until it sells; no clear date).
- * - Attribute present and a future timestamp → `'trade_hold'`, with the escrow
+ * - Attribute present and a future timestamp → `'trade_protected'`, with the escrow
  *   expiry returned as an ISO 8601 string.
  */
-function resolveTradeStatus(gcItem: GcItemInput): {
-  status: TradeStatus;
-  trade_hold_expires: string | null;
+function resolveRestriction(gcItem: GcItemInput): {
+  restriction: Restriction | null;
+  restriction_expires: string | null;
 } {
   const escrow = getAttributeUint32(gcItem, TRADE_PROTECTED_ESCROW_DATE);
-  if (escrow === undefined) return {status: 'tradable', trade_hold_expires: null};
-  if (escrow === 0) return {status: 'market_listed', trade_hold_expires: null};
+  if (escrow === undefined) return {restriction: null, restriction_expires: null};
+  if (escrow === 0) return {restriction: 'market_listed', restriction_expires: null};
   return {
-    status: 'trade_hold',
-    trade_hold_expires: new Date(escrow * 1000).toISOString(),
+    restriction: 'trade_protected',
+    restriction_expires: new Date(escrow * 1000).toISOString(),
   };
 }
 
@@ -103,7 +103,7 @@ function makeResult(
   gcItem: GcItemInput,
   entity: ResolvedItemData['entity'],
 ): ResolvedItemData {
-  const {status, trade_hold_expires} = resolveTradeStatus(gcItem);
+  const {restriction, restriction_expires} = resolveRestriction(gcItem);
   const isGenuineSkin = entity === 'skin' && gcItem.quality === GENUINE_QUALITY;
   return {
     name: entity === 'skin' ? buildSkinName(entry.name, gcItem) : entry.name,
@@ -111,8 +111,8 @@ function makeResult(
     entity,
     rarity: entry.rarity,
     marketable: entry.marketable && !isGenuineSkin,
-    status,
-    trade_hold_expires,
+    restriction,
+    restriction_expires,
   };
 }
 

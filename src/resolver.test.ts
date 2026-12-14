@@ -454,8 +454,8 @@ describe('resolveItem — stock weapons', () => {
       entity: 'weapon',
       rarity: {id: 'rarity_default_weapon', name: 'Stock', color: '#ded6cc'},
       marketable: false,
-      status: 'tradable',
-      trade_hold_expires: null,
+      restriction: null,
+      restriction_expires: null,
     });
   });
 
@@ -528,13 +528,13 @@ describe('resolveItem — edge cases', () => {
     expect(result).toBeNull();
   });
 
-  it('resolves trade status for a sticker slab', () => {
+  it('resolves the restriction for a sticker slab', () => {
     const result = resolveItem({
       def_index: 1355,
       attribute: [makeAttr(321, 6110), makeAttr(312, 0)],
     });
     expect(result!.entity).toBe('sticker_slab');
-    expect(result!.status).toBe('market_listed');
+    expect(result!.restriction).toBe('market_listed');
   });
 
   it('StatTrak takes priority over Souvenir when both attributes are present', () => {
@@ -626,35 +626,35 @@ describe('resolveItem — wear-name boundaries', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Trade status (attribute 312 — trade_protected_escrow_date)
+// Restriction (attribute 312 — trade_protected_escrow_date)
 // ---------------------------------------------------------------------------
-describe('resolveItem — trade status', () => {
+describe('resolveItem — restriction', () => {
   const skin = {def_index: 7, paint_index: 282};
 
-  it('is "tradable" when attribute 312 is absent', () => {
+  it('is null when attribute 312 is absent', () => {
     const result = resolveItem({...skin});
-    expect(result!.status).toBe('tradable');
-    expect(result!.trade_hold_expires).toBeNull();
+    expect(result!.restriction).toBeNull();
+    expect(result!.restriction_expires).toBeNull();
   });
 
   it('is "market_listed" when attribute 312 is 0', () => {
     const result = resolveItem({...skin, attribute: [makeAttr(312, 0)]});
-    expect(result!.status).toBe('market_listed');
-    expect(result!.trade_hold_expires).toBeNull();
+    expect(result!.restriction).toBe('market_listed');
+    expect(result!.restriction_expires).toBeNull();
   });
 
-  it('is "trade_hold" with an ISO expiry when attribute 312 is a future date', () => {
+  it('is "trade_protected" with an ISO expiry when attribute 312 is a future date', () => {
     // 1781161200 = 2026-06-11T07:00:00.000Z
     const result = resolveItem({...skin, attribute: [makeAttr(312, 1781161200)]});
-    expect(result!.status).toBe('trade_hold');
-    expect(result!.trade_hold_expires).toBe('2026-06-11T07:00:00.000Z');
+    expect(result!.restriction).toBe('trade_protected');
+    expect(result!.restriction_expires).toBe('2026-06-11T07:00:00.000Z');
   });
 
-  it('resolves trade status for non-skin entities too', () => {
+  it('resolves the restriction for non-skin entities too', () => {
     const crateId = firstKey(data.crates);
     const result = resolveItem({def_index: crateId, attribute: [makeAttr(312, 0)]});
     expect(result!.entity).toBe('crate');
-    expect(result!.status).toBe('market_listed');
+    expect(result!.restriction).toBe('market_listed');
   });
 });
 
