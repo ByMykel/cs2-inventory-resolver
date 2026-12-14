@@ -75,7 +75,7 @@ function hasAttribute(
  * - `StatTrak™ ` if attribute 80 exists.
  * - `Souvenir ` if attribute 140 exists.
  * - `Genuine ` if `quality` is 1 (only the P250 | X-Ray).
- * - ` (WearName)` suffix if `paint_wear` is present.
+ * - ` (WearName)` suffix if `paint_wear` is present, except on vanilla knives.
  */
 function buildSkinName(name: string, gcItem: GcItemInput): string {
   let qualifier = '';
@@ -92,7 +92,7 @@ function buildSkinName(name: string, gcItem: GcItemInput): string {
   }
 
   const suffix =
-    gcItem.paint_wear != null ? ` (${getWearName(gcItem.paint_wear)})` : '';
+    gcItem.paint_index && gcItem.paint_wear != null ? ` (${getWearName(gcItem.paint_wear)})` : '';
 
   return `${decorated}${suffix}`;
 }
@@ -120,7 +120,8 @@ function makeResult(
  * Resolve a raw GC item into a name, image, and entity.
  *
  * Resolution priority:
- * 1. Skins (by `def_index` + `paint_index`), or stock weapons (by `def_index`)
+ * 1. Skins (by `def_index` + `paint_index`), or vanilla knives and stock weapons
+ *    (by `def_index`)
  * 2. Music kits (by attribute 166)
  * 3. Highlights / souvenir charms (by attribute 314)
  * 4. Sticker slabs (by attribute 321)
@@ -156,7 +157,7 @@ export function resolveItem(gcItem: GcItemInput): ResolvedItemData | null {
   const stickerSlabIndex = getAttributeUint32(gcItem, 321);
   const petId = getAttributeUint32(gcItem, 296);
 
-  // 1. Skins: def_index + paint_index, or stock weapons: def_index
+  // 1. Skins: def_index + paint_index, or vanilla knives and stock weapons: def_index
   if (gcItem.paint_index && gcItem.paint_index > 0) {
     const weapon = data.skins[defIdx];
     if (weapon) {
@@ -164,6 +165,9 @@ export function resolveItem(gcItem: GcItemInput): ResolvedItemData | null {
       if (skin) return makeResult(skin, gcItem, 'skin');
     }
   } else {
+    const vanilla = data.skins[defIdx]?.['null'];
+    if (vanilla) return makeResult(vanilla, gcItem, 'skin');
+
     const weapon = data.base_weapons[defIdx];
     if (weapon) return makeResult(weapon, gcItem, 'weapon');
   }

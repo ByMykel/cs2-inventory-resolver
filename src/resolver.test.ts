@@ -111,6 +111,14 @@ describe('resolveItem', () => {
     expect(result!.name).toMatch(/^Souvenir .+ \(Field-Tested\)$/);
   });
 
+  it('resolves vanilla knives without a wear name', () => {
+    const karambit = {def_index: 507, quality: 3};
+    expect(resolveItem(karambit)!.name).toBe('★ Karambit');
+    expect(resolveItem(karambit)!.entity).toBe('skin');
+    expect(resolveItem({...karambit, paint_wear: 0.01})!.name).toBe('★ Karambit');
+    expect(resolveItem({...karambit, attribute: [makeAttr(80, 1)]})!.name).toBe('★ StatTrak™ Karambit');
+  });
+
   it('resolves the Genuine P250 | X-Ray as not marketable', () => {
     const xray = {def_index: 36, paint_index: 125, paint_wear: 0.01};
     const genuine = resolveItem({...xray, quality: 1});
