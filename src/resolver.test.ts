@@ -308,7 +308,7 @@ describe('resolveItem', () => {
 
   // 11. Tool
   it('resolves a tool by def_index', () => {
-    const toolId = firstKey(data.tools);
+    const toolId = Number(Object.keys(data.tools).find(id => !data.base_weapons[id]));
     const result = resolveItem({def_index: toolId});
     expect(result).not.toBeNull();
     expect(result!.entity).toBe('tool');
@@ -448,9 +448,23 @@ describe('resolveItem — stock weapons', () => {
     });
   });
 
+  it('resolves every stock weapon as itself', () => {
+    for (const [defIndex, weapon] of Object.entries(data.base_weapons)) {
+      const result = resolveItem({def_index: Number(defIndex)});
+      expect(result!.name).toBe(weapon.name);
+      expect(result!.entity).toBe('weapon');
+    }
+  });
+
   it('resolves a stock weapon without stickers', () => {
     const result = resolveItem({def_index: 23, paint_index: 0});
     expect(result!.name).toBe('MP5-SD');
+    expect(result!.entity).toBe('weapon');
+  });
+
+  it('resolves a stock weapon with an attached charm', () => {
+    const result = resolveItem({def_index: 17, attribute: [makeAttr(299, 17)]});
+    expect(result!.name).toBe('MAC-10');
     expect(result!.entity).toBe('weapon');
   });
 

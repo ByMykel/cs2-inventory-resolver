@@ -114,7 +114,7 @@ function makeResult(
  * Resolve a raw GC item into a name, image, and entity.
  *
  * Resolution priority:
- * 1. Skins (by `def_index` + `paint_index`)
+ * 1. Skins (by `def_index` + `paint_index`), or stock weapons (by `def_index`)
  * 2. Music kits (by attribute 166)
  * 3. Highlights / souvenir charms (by attribute 314)
  * 4. Sticker slabs (by attribute 321)
@@ -126,10 +126,9 @@ function makeResult(
  * 10. Collectibles (by `def_index`)
  * 11. Agents (by `def_index`)
  * 12. Tools (by `def_index`)
- * 13. Stock weapons (by `def_index`, only without a `paint_index`)
- * 14. Sticker slabs (by `stickers[0].sticker_id`, only for `def_index` 1355)
- * 15. Patches (by `stickers[0].sticker_id`, only for `def_index` 4609)
- * 16. Stickers (by `stickers[0].sticker_id`, only for `def_index` 1209)
+ * 13. Sticker slabs (by `stickers[0].sticker_id`, only for `def_index` 1355)
+ * 14. Patches (by `stickers[0].sticker_id`, only for `def_index` 4609)
+ * 15. Stickers (by `stickers[0].sticker_id`, only for `def_index` 1209)
  *
  * @param gcItem - The raw GC item to resolve.
  * @returns The resolved item data, or `null` if the item could not be identified.
@@ -151,13 +150,16 @@ export function resolveItem(gcItem: GcItemInput): ResolvedItemData | null {
   const stickerSlabIndex = getAttributeUint32(gcItem, 321);
   const petId = getAttributeUint32(gcItem, 296);
 
-  // 1. Skins: def_index + paint_index
+  // 1. Skins: def_index + paint_index, or stock weapons: def_index
   if (gcItem.paint_index && gcItem.paint_index > 0) {
     const weapon = data.skins[defIdx];
     if (weapon) {
       const skin = weapon[String(gcItem.paint_index)];
       if (skin) return makeResult(skin, gcItem, 'skin');
     }
+  } else {
+    const weapon = data.base_weapons[defIdx];
+    if (weapon) return makeResult(weapon, gcItem, 'weapon');
   }
 
   // 2. Music kits: music_index (attribute 166)
@@ -235,29 +237,23 @@ export function resolveItem(gcItem: GcItemInput): ResolvedItemData | null {
   const tool = data.tools[defIdx];
   if (tool) return makeResult(tool, gcItem, 'tool');
 
-  // 13. Stock weapons (an unknown skin must not resolve as stock)
-  if (!gcItem.paint_index) {
-    const weapon = data.base_weapons[defIdx];
-    if (weapon) return makeResult(weapon, gcItem, 'weapon');
-  }
-
   if (gcItem.stickers?.length) {
     const stickerId = gcItem.stickers[0].sticker_id;
     if (stickerId) {
-      // 14. Sticker slabs: slabs share their id with the applied sticker of the
+      // 13. Sticker slabs: slabs share their id with the applied sticker of the
       // same design, so only def_index 1355 may resolve to a slab.
       if (gcItem.def_index === STICKER_SLAB_DEF_INDEX) {
         const slab = data.sticker_slabs[String(stickerId)];
         if (slab) return makeResult(slab, gcItem, 'sticker_slab');
       }
 
-      // 15. Patches
+      // 14. Patches
       if (gcItem.def_index === PATCH_DEF_INDEX) {
         const patch = data.patches[String(stickerId)];
         if (patch) return makeResult(patch, gcItem, 'patch');
       }
 
-      // 16. Stickers
+      // 15. Stickers
       if (gcItem.def_index === STICKER_DEF_INDEX) {
         const sticker = data.stickers[String(stickerId)];
         if (sticker) return makeResult(sticker, gcItem, 'sticker');
