@@ -28,6 +28,7 @@ For skins, the `name` is fully decorated with the appropriate prefix and wear:
 
 - `StatTrak™` prefix (detected via attribute 80)
 - `Souvenir` prefix (detected via attribute 140)
+- `Genuine` prefix (detected via `quality` 1, only the P250 | X-Ray)
 - `★` for knives/gloves (already included in the base name)
 - Wear suffix based on `paint_wear` (e.g. `Factory New`, `Field-Tested`)
 
@@ -86,7 +87,7 @@ Returns `null` if the item could not be identified.
 |-------|------|-------------|
 | `def_index` | `number` | Item definition index (required) |
 | `paint_index` | `number?` | Paint/skin index |
-| `quality` | `number?` | Item quality (`3` = ★ knife/glove) |
+| `quality` | `number?` | Item quality (`1` = Genuine, `3` = ★ knife/glove) |
 | `paint_wear` | `number?` | Wear float (`0.0`–`1.0`) |
 | `style` | `number \| null?` | Item style (for pets, the breed color) |
 | `stickers` | `{sticker_id?: number}[]?` | Sticker slots |

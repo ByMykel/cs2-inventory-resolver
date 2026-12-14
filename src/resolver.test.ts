@@ -111,6 +111,17 @@ describe('resolveItem', () => {
     expect(result!.name).toMatch(/^Souvenir .+ \(Field-Tested\)$/);
   });
 
+  it('resolves the Genuine P250 | X-Ray as not marketable', () => {
+    const xray = {def_index: 36, paint_index: 125, paint_wear: 0.01};
+    const genuine = resolveItem({...xray, quality: 1});
+    expect(genuine!.name).toBe('Genuine P250 | X-Ray (Factory New)');
+    expect(genuine!.marketable).toBe(false);
+
+    const normal = resolveItem({...xray, quality: 4});
+    expect(normal!.name).toBe('P250 | X-Ray (Factory New)');
+    expect(normal!.marketable).toBe(true);
+  });
+
   // 1d. Skin — ★ knife (★ comes from inventory data)
   it('resolves a knife with ★ already in name from data', () => {
     const knifeDef = Object.keys(data.skins).find(d => Number(d) >= 500);

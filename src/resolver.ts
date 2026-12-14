@@ -4,6 +4,9 @@ import {getData} from './data-loader.js';
 /** The `trade_protected_escrow_date` attribute def_index. */
 const TRADE_PROTECTED_ESCROW_DATE = 312;
 
+/** The `quality` of Genuine items, which can't be traded or sold. */
+const GENUINE_QUALITY = 1;
+
 /** The item def_index shared by every sticker slab. */
 const STICKER_SLAB_DEF_INDEX = 1355;
 
@@ -71,12 +74,14 @@ function hasAttribute(
  *
  * - `StatTrak™ ` if attribute 80 exists.
  * - `Souvenir ` if attribute 140 exists.
+ * - `Genuine ` if `quality` is 1 (only the P250 | X-Ray).
  * - ` (WearName)` suffix if `paint_wear` is present.
  */
 function buildSkinName(name: string, gcItem: GcItemInput): string {
   let qualifier = '';
   if (hasAttribute(gcItem, 80)) qualifier = 'StatTrak™ ';
   else if (hasAttribute(gcItem, 140)) qualifier = 'Souvenir ';
+  else if (gcItem.quality === GENUINE_QUALITY) qualifier = 'Genuine ';
 
   let decorated: string;
   if (qualifier && gcItem.quality === 3 && name.startsWith('★ ')) {
@@ -99,12 +104,13 @@ function makeResult(
   entity: ResolvedItemData['entity'],
 ): ResolvedItemData {
   const {status, trade_hold_expires} = resolveTradeStatus(gcItem);
+  const isGenuineSkin = entity === 'skin' && gcItem.quality === GENUINE_QUALITY;
   return {
     name: entity === 'skin' ? buildSkinName(entry.name, gcItem) : entry.name,
     image: entry.image,
     entity,
     rarity: entry.rarity,
-    marketable: entry.marketable,
+    marketable: entry.marketable && !isGenuineSkin,
     status,
     trade_hold_expires,
   };
