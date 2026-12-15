@@ -45,4 +45,13 @@ describe('hasAttribute', () => {
     expect(hasAttribute({}, 80)).toBe(false);
     expect(hasAttribute({attribute: [attr(140, 1)]}, 80)).toBe(false);
   });
+
+  it('reads a plain Uint8Array, as Electron IPC sends it', () => {
+    expect(readAttribute({attribute: [{def_index: 166, value_bytes: new Uint8Array([3, 0, 0, 0])}]}, 166)).toBe(3);
+  });
+
+  it('reads a Buffer that is a slice of a bigger one', () => {
+    const slice = Buffer.from([9, 9, 3, 0, 0, 0]).subarray(2);
+    expect(readAttribute({attribute: [{def_index: 166, value_bytes: slice}]}, 166)).toBe(3);
+  });
 });
