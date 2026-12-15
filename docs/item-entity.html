@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>ItemEntity · CS2 Inventory Resolver</title>
+        <meta name="description" content="What kind of item it is." />
+        <link rel="icon" href="favicon.ico" sizes="48x48" />
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://bymykel.github.io/cs2-inventory-resolver/item-entity.html" />
+        <meta property="og:title" content="ItemEntity · CS2 Inventory Resolver" />
+        <meta property="og:description" content="What kind of item it is." />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="ItemEntity · CS2 Inventory Resolver" />
+        <meta name="twitter:description" content="What kind of item it is." />
+
+        <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+
+    <body>
+        <a class="skip" href="#content">Skip to content</a>
+
+        <header class="topbar">
+            <button type="button" class="copy" id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+        </header>
+        <div class="scrim" id="scrim"></div>
+
+        <div class="layout">
+            <aside class="sidebar" id="sidebar">
+
+                <nav aria-label="Documentation">
+                    <div class="nav-group">
+                        <p class="nav-title">Overview</p>
+                        <ul>
+                            <li><a class="nav-link" href="index.html"><span>Quick start</span></a></li>
+                            <li><a class="nav-link" href="how-it-works.html"><span>How it works</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <p class="nav-title">Functions</p>
+                        <ul>
+                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem</span></a></li>
+                            <li><a class="nav-link" href="read-attribute.html"><span>readAttribute</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <p class="nav-title">Types</p>
+                        <ul>
+                            <li><a class="nav-link" href="raw-item.html"><span>RawItem</span></a></li>
+                            <li><a class="nav-link" href="resolved-item.html"><span>ResolvedItem</span></a></li>
+                            <li><a class="nav-link" href="item-entity.html" aria-current="page"><span>ItemEntity</span><span class="nav-count">15</span></a></li>
+                            <li><a class="nav-link" href="restriction.html"><span>Restriction</span><span class="nav-count">2</span></a></li>
+                            <li><a class="nav-link" href="rarity.html"><span>Rarity</span><span class="nav-count">20</span></a></li>
+                        </ul>
+                    </div>
+                    <hr class="nav-sep" />
+                    <ul class="nav-extra">
+                        <li><a class="nav-link" href="https://github.com/ByMykel/cs2-inventory-resolver" target="_blank" rel="noopener"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.67 0 8.2c0 3.63 2.29 6.7 5.47 7.78.4.07.55-.17.55-.39 0-.19-.01-.84-.01-1.53-2.01.38-2.53-.5-2.69-.96-.09-.24-.48-.96-.82-1.16-.28-.15-.68-.53-.01-.54.63-.01 1.08.59 1.23.84.72 1.24 1.87.89 2.33.68.07-.53.28-.89.51-1.1-1.78-.2-3.64-.91-3.64-4.05 0-.89.31-1.63.82-2.2-.08-.21-.36-1.05.08-2.17 0 0 .67-.22 2.2.84.64-.18 1.32-.28 2-.28.68 0 1.36.09 2 .28 1.53-1.07 2.2-.84 2.2-.84.44 1.13.16 1.97.08 2.17.51.57.82 1.3.82 2.2 0 3.15-1.87 3.84-3.65 4.05.29.26.54.75.54 1.52 0 1.1-.01 1.98-.01 2.26 0 .22.15.47.55.39C13.71 14.9 16 11.82 16 8.2 16 3.67 12.42 0 8 0"/></svg>GitHub</span></a></li>
+                        <li><a class="nav-link" href="https://www.npmjs.com/package/cs2-inventory-resolver" target="_blank" rel="noopener"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0v16h16V0H0zm13 13h-2V5H8v8H3V3h10v10z"/></svg>npm</span></a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main id="content">
+                <h1>ItemEntity</h1>
+                <p class="subtitle">What kind of item it is.</p>
+
+                <h2 id="values">Values</h2>
+                <div class="table-wrap"><table><thead><tr><th scope="col">Value</th><th scope="col">Items</th><th scope="col">Example</th></tr></thead><tbody>
+                    <tr><td><code>"skin"</code></td><td>Weapon skins, knives and gloves, and knives without a skin</td><td>★ StatTrak™ Karambit | Fade (Factory New)</td></tr>
+                    <tr><td><code>"weapon"</code></td><td>Weapons without a skin, like a default MAC-10 with a sticker</td><td>MAC-10</td></tr>
+                    <tr><td><code>"sticker"</code></td><td>Stickers</td><td>Sticker | rain | Rio 2022</td></tr>
+                    <tr><td><code>"sticker_slab"</code></td><td>Sticker slabs</td><td>Sticker Slab | rain | Rio 2022</td></tr>
+                    <tr><td><code>"patch"</code></td><td>Patches</td><td>Patch | Crazy Banana</td></tr>
+                    <tr><td><code>"graffiti"</code></td><td>Sealed graffiti</td><td>Sealed Graffiti | X-Axes (Brick Red)</td></tr>
+                    <tr><td><code>"keychain"</code></td><td>Charms</td><td>Charm | Lil' Ava</td></tr>
+                    <tr><td><code>"highlight"</code></td><td>Souvenir charms</td><td>Souvenir Charm | Austin 2025 Highlight | chopper Double Kill</td></tr>
+                    <tr><td><code>"music_kit"</code></td><td>Music kits</td><td>StatTrak™ Music Kit | Daniel Sadowski, Crimson Assault</td></tr>
+                    <tr><td><code>"agent"</code></td><td>Agents</td><td>Bloody Darryl The Strapped | The Professionals</td></tr>
+                    <tr><td><code>"crate"</code></td><td>Cases, capsules and souvenir packages</td><td>Gift Package</td></tr>
+                    <tr><td><code>"key"</code></td><td>Case keys</td><td>CS:GO Case Key</td></tr>
+                    <tr><td><code>"collectible"</code></td><td>Coins, pins, medals and trophies</td><td>5 Year Veteran Coin</td></tr>
+                    <tr><td><code>"tool"</code></td><td>Name tags, storage units and other tools</td><td>Name Tag</td></tr>
+                    <tr><td><code>"pet"</code></td><td>Pets</td><td>Pet Chicken | Polish (Pink)</td></tr>
+                </tbody></table></div>
+
+                <nav class="pager" aria-label="Pagination"><a href="resolved-item.html"><small>Previous</small>ResolvedItem</a><a href="restriction.html"><small>Next</small>Restriction</a></nav>
+            </main>
+
+            <aside class="toc" aria-label="On this page">
+                <p class="toc-title">On this page</p>
+                <ul>
+                    <li><a href="#values">Values</a></li>
+                </ul>
+            </aside>
+        </div>
+
+        <script src="docs.js"></script>
+    </body>
+</html>

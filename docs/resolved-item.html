@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>ResolvedItem · CS2 Inventory Resolver</title>
+        <meta name="description" content="What resolveItem returns." />
+        <link rel="icon" href="favicon.ico" sizes="48x48" />
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://bymykel.github.io/cs2-inventory-resolver/resolved-item.html" />
+        <meta property="og:title" content="ResolvedItem · CS2 Inventory Resolver" />
+        <meta property="og:description" content="What resolveItem returns." />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="ResolvedItem · CS2 Inventory Resolver" />
+        <meta name="twitter:description" content="What resolveItem returns." />
+
+        <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+
+    <body>
+        <a class="skip" href="#content">Skip to content</a>
+
+        <header class="topbar">
+            <button type="button" class="copy" id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+        </header>
+        <div class="scrim" id="scrim"></div>
+
+        <div class="layout">
+            <aside class="sidebar" id="sidebar">
+
+                <nav aria-label="Documentation">
+                    <div class="nav-group">
+                        <p class="nav-title">Overview</p>
+                        <ul>
+                            <li><a class="nav-link" href="index.html"><span>Quick start</span></a></li>
+                            <li><a class="nav-link" href="how-it-works.html"><span>How it works</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <p class="nav-title">Functions</p>
+                        <ul>
+                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem</span></a></li>
+                            <li><a class="nav-link" href="read-attribute.html"><span>readAttribute</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <p class="nav-title">Types</p>
+                        <ul>
+                            <li><a class="nav-link" href="raw-item.html"><span>RawItem</span></a></li>
+                            <li><a class="nav-link" href="resolved-item.html" aria-current="page"><span>ResolvedItem</span></a></li>
+                            <li><a class="nav-link" href="item-entity.html"><span>ItemEntity</span><span class="nav-count">15</span></a></li>
+                            <li><a class="nav-link" href="restriction.html"><span>Restriction</span><span class="nav-count">2</span></a></li>
+                            <li><a class="nav-link" href="rarity.html"><span>Rarity</span><span class="nav-count">20</span></a></li>
+                        </ul>
+                    </div>
+                    <hr class="nav-sep" />
+                    <ul class="nav-extra">
+                        <li><a class="nav-link" href="https://github.com/ByMykel/cs2-inventory-resolver" target="_blank" rel="noopener"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.67 0 8.2c0 3.63 2.29 6.7 5.47 7.78.4.07.55-.17.55-.39 0-.19-.01-.84-.01-1.53-2.01.38-2.53-.5-2.69-.96-.09-.24-.48-.96-.82-1.16-.28-.15-.68-.53-.01-.54.63-.01 1.08.59 1.23.84.72 1.24 1.87.89 2.33.68.07-.53.28-.89.51-1.1-1.78-.2-3.64-.91-3.64-4.05 0-.89.31-1.63.82-2.2-.08-.21-.36-1.05.08-2.17 0 0 .67-.22 2.2.84.64-.18 1.32-.28 2-.28.68 0 1.36.09 2 .28 1.53-1.07 2.2-.84 2.2-.84.44 1.13.16 1.97.08 2.17.51.57.82 1.3.82 2.2 0 3.15-1.87 3.84-3.65 4.05.29.26.54.75.54 1.52 0 1.1-.01 1.98-.01 2.26 0 .22.15.47.55.39C13.71 14.9 16 11.82 16 8.2 16 3.67 12.42 0 8 0"/></svg>GitHub</span></a></li>
+                        <li><a class="nav-link" href="https://www.npmjs.com/package/cs2-inventory-resolver" target="_blank" rel="noopener"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0v16h16V0H0zm13 13h-2V5H8v8H3V3h10v10z"/></svg>npm</span></a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main id="content">
+                <h1>ResolvedItem</h1>
+                <p class="subtitle">What resolveItem returns.</p>
+
+                <h2 id="fields">Fields</h2>
+                <div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead><tbody>
+                    <tr><td><code>name</code></td><td><span class="type">string</span></td><td>The name as on the Steam Community Market, like <code>StatTrak™ AK-47 | Redline (Field-Tested)</code>.</td></tr>
+                    <tr><td><code>image</code></td><td><span class="type">string</span></td><td>The image URL.</td></tr>
+                    <tr><td><code>entity</code></td><td><span class="type"><a href="item-entity.html"><code>ItemEntity</code></a></span></td><td>What kind of item it is.</td></tr>
+                    <tr><td><code>rarity</code></td><td><span class="type"><a href="rarity.html"><code>Rarity</code></a> | null</span></td><td>The rarity. <code>null</code> for items without one, like keys.</td></tr>
+                    <tr><td><code>marketable</code></td><td><span class="type">boolean</span></td><td>If it can be sold on the Steam Community Market. Genuine skins can't.</td></tr>
+                    <tr><td><code>restriction</code></td><td><span class="type"><a href="restriction.html"><code>Restriction</code></a> | null</span></td><td>What is blocking this item right now.</td></tr>
+                    <tr><td><code>restriction_expires</code></td><td><span class="type">string | null</span></td><td>When the restriction ends, as an ISO 8601 date.</td></tr>
+                </tbody></table></div>
+
+                <h2 id="example">Example</h2>
+                <div class="code-block"><div class="code-head"><span class="code-label">AK-47 | Redline</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code>{
+    <span class="t-key">"name"</span>: <span class="t-str">"AK-47 | Redline (Field-Tested)"</span>,
+    <span class="t-key">"image"</span>: <span class="t-str">"https://community.akamai.steamstatic.com/economy/image/..."</span>,
+    <span class="t-key">"entity"</span>: <span class="t-str">"skin"</span>,
+    <span class="t-key">"rarity"</span>: { <span class="t-key">"id"</span>: <span class="t-str">"rarity_legendary_weapon"</span>, <span class="t-key">"name"</span>: <span class="t-str">"Classified"</span>, <span class="t-key">"color"</span>: <span class="t-str">"#d32ce6"</span> },
+    <span class="t-key">"marketable"</span>: <span class="t-bool">true</span>,
+    <span class="t-key">"restriction"</span>: <span class="t-null">null</span>,
+    <span class="t-key">"restriction_expires"</span>: <span class="t-null">null</span>
+}</code></pre></div>
+
+                <h2 id="renamed">Old name</h2>
+                <p>Before 0.6.0 it was called <code>ResolvedItemData</code>. The old name still works, but it's deprecated and will be removed in the next breaking release.</p>
+
+                <nav class="pager" aria-label="Pagination"><a href="raw-item.html"><small>Previous</small>RawItem</a><a href="item-entity.html"><small>Next</small>ItemEntity</a></nav>
+            </main>
+
+            <aside class="toc" aria-label="On this page">
+                <p class="toc-title">On this page</p>
+                <ul>
+                    <li><a href="#fields">Fields</a></li>
+                    <li><a href="#example">Example</a></li>
+                    <li><a href="#renamed">Old name</a></li>
+                </ul>
+            </aside>
+        </div>
+
+        <script src="docs.js"></script>
+    </body>
+</html>
