@@ -1,8 +1,11 @@
-import {describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {resolveRestriction} from '../src/restriction.js';
 import {attr} from './helpers.js';
 
 describe('resolveRestriction', () => {
+  beforeEach(() => vi.useFakeTimers({now: new Date('2026-06-01T00:00:00Z')}));
+  afterEach(() => vi.useRealTimers());
+
   it('is null when attribute 312 is absent', () => {
     expect(resolveRestriction({def_index: 7})).toEqual({restriction: null, restriction_expires: null});
   });
@@ -19,6 +22,14 @@ describe('resolveRestriction', () => {
     expect(resolveRestriction({def_index: 7, attribute: [attr(312, 1781161200)]})).toEqual({
       restriction: 'trade_protected',
       restriction_expires: '2026-06-11T07:00:00.000Z',
+    });
+  });
+
+  it('is null once the date in attribute 312 has passed', () => {
+    vi.setSystemTime(new Date('2026-06-11T07:00:00Z'));
+    expect(resolveRestriction({def_index: 7, attribute: [attr(312, 1781161200)]})).toEqual({
+      restriction: null,
+      restriction_expires: null,
     });
   });
 
