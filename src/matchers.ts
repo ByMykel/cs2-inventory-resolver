@@ -1,6 +1,6 @@
-import {hasAttribute, readAttribute} from './attributes.js';
-import {Attribute, DefIndex} from './schema.js';
-import type {RawItem, InventoryData, ItemEntity, ItemEntry} from './types.js';
+import { hasAttribute, readAttribute } from './attributes.js';
+import { Attribute, DefIndex } from './schema.js';
+import type { RawItem, InventoryData, ItemEntity, ItemEntry } from './types.js';
 
 export interface Match {
   entry: ItemEntry;
@@ -15,7 +15,7 @@ type FlatTable = Exclude<keyof InventoryData, 'skins'>;
 const isSet = (value: number | undefined): value is number => value !== undefined && value > 0;
 
 const match = (entry: ItemEntry | undefined, entity: ItemEntity): Match | undefined =>
-  entry && {entry, entity};
+  entry && { entry, entity };
 
 const byDefIndex =
   (table: FlatTable, entity: ItemEntity): Matcher =>
@@ -74,7 +74,10 @@ const graffiti: Matcher = (item, data) => {
   const tint = readAttribute(item, Attribute.GraffitiTint);
   const stickerId = item.stickers?.[0]?.sticker_id;
   if (tint === undefined || !stickerId) return undefined;
-  return match(data.graffiti[`${stickerId}_${tint}`] ?? data.graffiti[String(stickerId)], 'graffiti');
+  return match(
+    data.graffiti[`${stickerId}_${tint}`] ?? data.graffiti[String(stickerId)],
+    'graffiti',
+  );
 };
 
 /**

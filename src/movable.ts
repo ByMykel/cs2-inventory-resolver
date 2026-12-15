@@ -1,10 +1,10 @@
-import {DefIndex, Origin, Quality} from './schema.js';
-import type {ItemEntity, RawItem, Restriction} from './types.js';
+import { DefIndex, Origin, Quality } from './schema.js';
+import type { ItemEntity, RawItem, Restriction } from './types.js';
 
 // Same rules as casemove.
 export function isMovable(
   item: RawItem,
-  result: {entity: ItemEntity; marketable: boolean; restriction: Restriction | null},
+  result: { entity: ItemEntity; marketable: boolean; restriction: Restriction | null },
 ): boolean {
   if (result.restriction) return false;
   if (item.def_index === DefIndex.StorageUnit) return false;

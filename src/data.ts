@@ -1,6 +1,6 @@
-import {createRequire} from 'node:module';
-import {DEFAULT_LANGUAGE, isLanguage, LANGUAGES, type Language} from './languages.js';
-import type {InventoryData, NameTable} from './types.js';
+import { createRequire } from 'node:module';
+import { DEFAULT_LANGUAGE, isLanguage, LANGUAGES, type Language } from './languages.js';
+import type { InventoryData, NameTable } from './types.js';
 
 const require = createRequire(import.meta.url);
 

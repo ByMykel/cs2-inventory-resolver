@@ -1,8 +1,8 @@
 // node scripts/release-notes.mjs <tag> [previous tag, default: the one before <tag>]
 
-import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
-import {pathToFileURL} from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const CATEGORIES = {
   skins: 'Skins',
@@ -27,7 +27,7 @@ const MAX_LISTED = 25;
 const COMMIT = /^(\w+)(?:\([^)]*\))?(!)?: (.+)$/;
 
 export function groupCommits(subjects) {
-  const groups = {breaking: [], features: [], fixes: []};
+  const groups = { breaking: [], features: [], fixes: [] };
   for (const subject of subjects) {
     const match = COMMIT.exec(subject);
     if (!match) continue;
@@ -45,7 +45,8 @@ function flatten(category, table = {}) {
   if (category !== 'skins') return new Map(Object.entries(table));
   const flat = new Map();
   for (const [defIndex, paints] of Object.entries(table)) {
-    for (const [paintIndex, item] of Object.entries(paints)) flat.set(`${defIndex}/${paintIndex}`, item);
+    for (const [paintIndex, item] of Object.entries(paints))
+      flat.set(`${defIndex}/${paintIndex}`, item);
   }
   return flat;
 }
@@ -57,7 +58,9 @@ function changedFields(before, after) {
 }
 
 export function diffInventory(oldData, newData) {
-  const categories = [...new Set([...Object.keys(CATEGORIES), ...Object.keys(oldData), ...Object.keys(newData)])];
+  const categories = [
+    ...new Set([...Object.keys(CATEGORIES), ...Object.keys(oldData), ...Object.keys(newData)]),
+  ];
   const diff = [];
   for (const category of categories) {
     const before = flatten(category, oldData[category]);
@@ -70,14 +73,20 @@ export function diffInventory(oldData, newData) {
     removed = removed.filter(name => !moved.includes(name));
     const updated = [...after]
       .filter(([key]) => before.has(key))
-      .map(([key, item]) => ({item, before: before.get(key), fields: changedFields(before.get(key), item)}))
+      .map(([key, item]) => ({
+        item,
+        before: before.get(key),
+        fields: changedFields(before.get(key), item),
+      }))
       .filter(change => change.fields.length)
-      .map(({item, before: old, fields}) =>
-        fields.includes('name') ? `${old.name} → ${item.name}` : `${item.name} (${fields.join(', ')})`,
+      .map(({ item, before: old, fields }) =>
+        fields.includes('name')
+          ? `${old.name} → ${item.name}`
+          : `${item.name} (${fields.join(', ')})`,
       )
       .concat(moved.map(name => `${name} (id)`));
     if (added.length || removed.length || updated.length) {
-      diff.push({category, label: CATEGORIES[category] ?? category, added, removed, updated});
+      diff.push({ category, label: CATEGORIES[category] ?? category, added, removed, updated });
     }
   }
   return foldSlabs(diff);
@@ -110,7 +119,7 @@ function list(title, rows, field) {
   return lines;
 }
 
-export function buildNotes({commits, diff, repo, tag, previousTag}) {
+export function buildNotes({ commits, diff, repo, tag, previousTag }) {
   const lines = [];
   const section = (title, items) => {
     if (!items.length) return;
@@ -125,7 +134,9 @@ export function buildNotes({commits, diff, repo, tag, previousTag}) {
     const count = n => (n ? n.toLocaleString('en-US') : '');
     lines.push('## Item data', '', '| | Added | Removed | Updated |', '|---|--:|--:|--:|');
     for (const row of diff) {
-      lines.push(`| ${row.label} | ${count(row.added.length)} | ${count(row.removed.length)} | ${count(row.updated.length)} |`);
+      lines.push(
+        `| ${row.label} | ${count(row.added.length)} | ${count(row.removed.length)} | ${count(row.updated.length)} |`,
+      );
     }
     lines.push(...list('Added items', diff, 'added'));
     lines.push(...list('Removed items', diff, 'removed'));
@@ -136,13 +147,15 @@ export function buildNotes({commits, diff, repo, tag, previousTag}) {
   if (!lines.length) lines.push('No changes.', '');
 
   if (previousTag) {
-    lines.push(`**Full changelog**: [${previousTag}...${tag}](https://github.com/${repo}/compare/${previousTag}...${tag})`);
+    lines.push(
+      `**Full changelog**: [${previousTag}...${tag}](https://github.com/${repo}/compare/${previousTag}...${tag})`,
+    );
   }
   return lines.join('\n').trim() + '\n';
 }
 
 function git(...args) {
-  return execFileSync('git', args, {encoding: 'utf8', maxBuffer: 256 * 1024 * 1024}).trim();
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }).trim();
 }
 
 function inventoryAt(ref) {
@@ -168,10 +181,12 @@ function main() {
   const range = previousTag ? `${previousTag}..${tag}` : tag;
   const commits = groupCommits(git('log', '--format=%s', range).split('\n').filter(Boolean));
   const diff = previousTag ? diffInventory(inventoryAt(previousTag), inventoryAt(tag)) : [];
-  const {url} = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).repository;
+  const { url } = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+  ).repository;
   const repo = url.match(/github\.com\/(.+?)(?:\.git)?$/)[1];
 
-  process.stdout.write(buildNotes({commits, diff, repo, tag, previousTag}));
+  process.stdout.write(buildNotes({ commits, diff, repo, tag, previousTag }));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) main();

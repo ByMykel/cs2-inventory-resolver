@@ -1,19 +1,19 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
     groups:
       actions:
         patterns:
-          - "*"
+          - '*'
 
-  - package-ecosystem: "npm"
+  - package-ecosystem: 'npm'
     versioning-strategy: increase
-    directory: "/"
+    directory: '/'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
     cooldown:
       default-days: 3
       semver-major-days: 7
@@ -21,4 +21,4 @@ updates:
       semver-patch-days: 3
     groups:
       dev-dependencies:
-        dependency-type: "development"
+        dependency-type: 'development'

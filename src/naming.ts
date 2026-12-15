@@ -1,24 +1,27 @@
-import {hasAttribute} from './attributes.js';
-import {Attribute, Quality} from './schema.js';
-import type {ItemEntry, NameTable, Rarity, RawItem, Wear} from './types.js';
+import { hasAttribute } from './attributes.js';
+import { Attribute, Quality } from './schema.js';
+import type { ItemEntry, NameTable, Rarity, RawItem, Wear } from './types.js';
 
 type WearName = Wear['name'];
 
 // Ids from CSGO-API's skins_not_grouped.json.
-const WEARS: readonly {max: number; id: string; name: WearName}[] = [
-  {max: 0.07, id: 'SFUI_InvTooltip_Wear_Amount_0', name: 'Factory New'},
-  {max: 0.15, id: 'SFUI_InvTooltip_Wear_Amount_1', name: 'Minimal Wear'},
-  {max: 0.38, id: 'SFUI_InvTooltip_Wear_Amount_2', name: 'Field-Tested'},
-  {max: 0.45, id: 'SFUI_InvTooltip_Wear_Amount_3', name: 'Well-Worn'},
-  {max: Infinity, id: 'SFUI_InvTooltip_Wear_Amount_4', name: 'Battle-Scarred'},
+const WEARS: readonly { max: number; id: string; name: WearName }[] = [
+  { max: 0.07, id: 'SFUI_InvTooltip_Wear_Amount_0', name: 'Factory New' },
+  { max: 0.15, id: 'SFUI_InvTooltip_Wear_Amount_1', name: 'Minimal Wear' },
+  { max: 0.38, id: 'SFUI_InvTooltip_Wear_Amount_2', name: 'Field-Tested' },
+  { max: 0.45, id: 'SFUI_InvTooltip_Wear_Amount_3', name: 'Well-Worn' },
+  { max: Infinity, id: 'SFUI_InvTooltip_Wear_Amount_4', name: 'Battle-Scarred' },
 ];
 
 export function translate(name: string, names: NameTable | undefined): string {
   return names?.[name] ?? name;
 }
 
-export function localizeRarity(rarity: ItemEntry['rarity'], names: NameTable | undefined): Rarity | null {
-  return rarity && {...rarity, display_name: translate(rarity.name, names)};
+export function localizeRarity(
+  rarity: ItemEntry['rarity'],
+  names: NameTable | undefined,
+): Rarity | null {
+  return rarity && { ...rarity, display_name: translate(rarity.name, names) };
 }
 
 export function getWearName(paintWear: number): WearName {
@@ -33,8 +36,8 @@ function findWear(paintWear: number) {
 // Knives without a skin have a paint_wear, but no wear.
 export function getWear(item: RawItem, names?: NameTable): Wear | null {
   if (!item.paint_index || item.paint_wear == null) return null;
-  const {id, name} = findWear(item.paint_wear);
-  return {id, name, display_name: translate(name, names)};
+  const { id, name } = findWear(item.paint_wear);
+  return { id, name, display_name: translate(name, names) };
 }
 
 export const isStatTrak = (item: RawItem) => hasAttribute(item, Attribute.StatTrak);

@@ -1,6 +1,6 @@
-import type {Language} from './languages.js';
+import type { Language } from './languages.js';
 
-export type {Language};
+export type { Language };
 
 export type ItemEntity =
   | 'skin'
@@ -93,8 +93,8 @@ export interface RawItem {
   style?: number | null;
   /** Default music kits have origin `0`. */
   origin?: number;
-  stickers?: {sticker_id?: number; slot?: number}[];
-  attribute?: {def_index: number; value_bytes?: Uint8Array}[];
+  stickers?: { sticker_id?: number; slot?: number }[];
+  attribute?: { def_index: number; value_bytes?: Uint8Array }[];
 }
 
 export interface ItemEntry {

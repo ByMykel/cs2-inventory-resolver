@@ -1,7 +1,7 @@
-import {describe, expect, it} from 'vitest';
-import {loadInventory, loadNames} from '../src/data.js';
-import {resolveItem} from '../src/index.js';
-import {LANGUAGES} from '../src/languages.js';
+import { describe, expect, it } from 'vitest';
+import { loadInventory, loadNames } from '../src/data.js';
+import { resolveItem } from '../src/index.js';
+import { LANGUAGES } from '../src/languages.js';
 
 describe('bundled inventory data', () => {
   const data = loadInventory();
@@ -22,14 +22,20 @@ describe('bundled inventory data', () => {
 
   it('resolves every stock weapon as itself', () => {
     for (const [defIndex, weapon] of Object.entries(data.base_weapons)) {
-      expect(resolveItem({def_index: Number(defIndex)})).toMatchObject({entity: 'weapon', name: weapon.name});
+      expect(resolveItem({ def_index: Number(defIndex) })).toMatchObject({
+        entity: 'weapon',
+        name: weapon.name,
+      });
     }
   });
 
   it('resolves every skin', () => {
     for (const [defIndex, paints] of Object.entries(data.skins)) {
       for (const paintIndex of Object.keys(paints)) {
-        const item = {def_index: Number(defIndex), paint_index: paintIndex === 'null' ? undefined : Number(paintIndex)};
+        const item = {
+          def_index: Number(defIndex),
+          paint_index: paintIndex === 'null' ? undefined : Number(paintIndex),
+        };
         expect(resolveItem(item)?.entity, `${defIndex}/${paintIndex}`).toBe('skin');
       }
     }

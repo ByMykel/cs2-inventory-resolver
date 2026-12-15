@@ -1,13 +1,20 @@
-import {readAttribute} from './attributes.js';
-import {localizeRarity, translate} from './naming.js';
-import {Attribute} from './schema.js';
-import type {Attachment, InventoryData, ItemEntity, ItemEntry, NameTable, RawItem} from './types.js';
+import { readAttribute } from './attributes.js';
+import { localizeRarity, translate } from './naming.js';
+import { Attribute } from './schema.js';
+import type {
+  Attachment,
+  InventoryData,
+  ItemEntity,
+  ItemEntry,
+  NameTable,
+  RawItem,
+} from './types.js';
 
 // Highlights and slabs also have attribute 299, so they go first.
 const CHARMS = [
-  {attribute: Attribute.HighlightIndex, table: 'highlights', entity: 'highlight'},
-  {attribute: Attribute.StickerSlabIndex, table: 'sticker_slabs', entity: 'sticker_slab'},
-  {attribute: Attribute.KeychainIndex, table: 'keychains', entity: 'keychain'},
+  { attribute: Attribute.HighlightIndex, table: 'highlights', entity: 'highlight' },
+  { attribute: Attribute.StickerSlabIndex, table: 'sticker_slabs', entity: 'sticker_slab' },
+  { attribute: Attribute.KeychainIndex, table: 'keychains', entity: 'keychain' },
 ] as const;
 
 const CAN_HAVE_ATTACHMENTS: readonly ItemEntity[] = ['skin', 'weapon', 'agent'];
@@ -46,7 +53,15 @@ export function resolveAttachments(
 
   const attachments = (item.stickers ?? []).flatMap((sticker, i) =>
     sticker.sticker_id
-      ? [attachment(stickerEntity, sticker.slot ?? i, sticker.sticker_id, stickerTable[String(sticker.sticker_id)], names)]
+      ? [
+          attachment(
+            stickerEntity,
+            sticker.slot ?? i,
+            sticker.sticker_id,
+            stickerTable[String(sticker.sticker_id)],
+            names,
+          ),
+        ]
       : [],
   );
 

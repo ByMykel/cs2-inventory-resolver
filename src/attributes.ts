@@ -1,4 +1,4 @@
-import type {RawItem} from './types.js';
+import type { RawItem } from './types.js';
 
 type WithAttributes = Pick<RawItem, 'attribute'>;
 
