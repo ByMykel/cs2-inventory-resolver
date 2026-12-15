@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>RawItem · CS2 Inventory Resolver</title>
+        <meta name="description" content="The item you pass: the fields of the Game Coordinator's CSOEconItem that are read." />
+        <link rel="icon" href="favicon.ico" sizes="48x48" />
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://bymykel.github.io/cs2-inventory-resolver/raw-item.html" />
+        <meta property="og:title" content="RawItem · CS2 Inventory Resolver" />
+        <meta property="og:description" content="The item you pass: the fields of the Game Coordinator's CSOEconItem that are read." />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="RawItem · CS2 Inventory Resolver" />
+        <meta name="twitter:description" content="The item you pass: the fields of the Game Coordinator's CSOEconItem that are read." />
+
+        <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+
+    <body>
+        <a class="skip" href="#content">Skip to content</a>
+
+        <header class="topbar">
+            <button type="button" class="copy" id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+        </header>
+        <div class="scrim" id="scrim"></div>
+
+        <div class="layout">
+            <aside class="sidebar" id="sidebar">
+
+                <nav aria-label="Documentation">
+                    <div class="nav-group">
+                        <p class="nav-title">Guide</p>
+                        <ul>
+                            <li><a class="nav-link" href="index.html"><span>Getting started</span></a></li>
+                            <li><a class="nav-link" href="how-it-works.html"><span>How it works</span></a></li>
+                            <li><a class="nav-link" href="translations.html"><span>Translations</span></a></li>
+                            <li><a class="nav-link" href="storage-units.html"><span>Storage units</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <p class="nav-title">API</p>
+                        <ul>
+                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem()</span></a></li>
+                            <li><a class="nav-link" href="read-attribute.html"><span>readAttribute()</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <p class="nav-title">Types</p>
+                        <ul>
+                            <li><a class="nav-link" href="raw-item.html" aria-current="page"><span>RawItem</span></a></li>
+                            <li><a class="nav-link" href="resolved-item.html"><span>ResolvedItem</span></a></li>
+                        </ul>
+                    </div>
+                    <hr class="nav-sep" />
+                    <ul class="nav-extra">
+                        <li><a class="nav-link" href="https://github.com/ByMykel/cs2-inventory-resolver" target="_blank" rel="noopener"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.67 0 8.2c0 3.63 2.29 6.7 5.47 7.78.4.07.55-.17.55-.39 0-.19-.01-.84-.01-1.53-2.01.38-2.53-.5-2.69-.96-.09-.24-.48-.96-.82-1.16-.28-.15-.68-.53-.01-.54.63-.01 1.08.59 1.23.84.72 1.24 1.87.89 2.33.68.07-.53.28-.89.51-1.1-1.78-.2-3.64-.91-3.64-4.05 0-.89.31-1.63.82-2.2-.08-.21-.36-1.05.08-2.17 0 0 .67-.22 2.2.84.64-.18 1.32-.28 2-.28.68 0 1.36.09 2 .28 1.53-1.07 2.2-.84 2.2-.84.44 1.13.16 1.97.08 2.17.51.57.82 1.3.82 2.2 0 3.15-1.87 3.84-3.65 4.05.29.26.54.75.54 1.52 0 1.1-.01 1.98-.01 2.26 0 .22.15.47.55.39C13.71 14.9 16 11.82 16 8.2 16 3.67 12.42 0 8 0"/></svg>GitHub</span></a></li>
+                        <li><a class="nav-link" href="https://www.npmjs.com/package/cs2-inventory-resolver" target="_blank" rel="noopener"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0v16h16V0H0zm13 13h-2V5H8v8H3V3h10v10z"/></svg>npm</span></a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main id="content">
+                <h1>RawItem</h1>
+                <p class="subtitle">The item you pass: the fields of the Game Coordinator's CSOEconItem that are read.</p>
+
+                <h2 id="type">Type</h2>
+                <div class="code-block"><div class="code-head"><span class="code-label">TypeScript</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code>interface <span class="t-key">RawItem</span> {
+    <span class="t-num">def_index</span>: <span class="t-key">number</span>;
+    paint_index?: <span class="t-key">number</span>;
+    paint_wear?: <span class="t-key">number</span>;
+    quality?: <span class="t-key">number</span>;
+    style?: <span class="t-key">number</span> | <span class="t-null">null</span>;
+    origin?: <span class="t-key">number</span>;
+    stickers?: { sticker_id?: <span class="t-key">number</span>; slot?: <span class="t-key">number</span> }[];
+    attribute?: { <span class="t-num">def_index</span>: <span class="t-key">number</span>; value_bytes?: <span class="t-key">Uint8Array</span> }[];
+}</code></pre></div>
+
+                <h2 id="fields">Fields</h2>
+                <p>Items from <code>globaloffensive</code> already have this shape. Any other field is ignored.</p>
+                <div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody>
+                    <tr><td><code>def_index</code></td><td>The item definition index.</td></tr>
+                    <tr><td><code>paint_index</code></td><td>The skin. <code>0</code> or missing means no skin.</td></tr>
+                    <tr><td><code>paint_wear</code></td><td>The wear float, from <code>0</code> to <code>1</code>.</td></tr>
+                    <tr><td><code>quality</code></td><td><code>1</code> is Genuine and <code>3</code> is ★ (knives and gloves). Other values don't change anything.</td></tr>
+                    <tr><td><code>style</code></td><td>For pets, the color of the breed.</td></tr>
+                    <tr><td><code>origin</code></td><td>How the item was obtained. Default music kits have <code>0</code>, and they can't go into a storage unit.</td></tr>
+                    <tr><td><code>stickers</code></td><td>On stickers, patches, slabs and graffiti, the first one says which one it is. On weapons and agents, they're the <a href="resolved-item.html#attachment">attachments</a>.</td></tr>
+                    <tr><td><code>attribute</code></td><td>The raw attributes. <code>value_bytes</code> can be a <code>Buffer</code> or a plain <code>Uint8Array</code>. See <a href="how-it-works.html#attributes">the ones that are read</a>.</td></tr>
+                </tbody></table></div>
+
+                <h2 id="example">Example</h2>
+                <p>A default MAC-10 with a sticker, as the Game Coordinator sends it. It resolves to <code>MAC-10</code>, with the sticker in <code>attachments</code>.</p>
+                <div class="code-block"><div class="code-head"><span class="code-label">JavaScript</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code>{
+    <span class="t-num">def_index</span>: <span class="t-num">17</span>,
+    <span class="t-num">quality</span>: <span class="t-num">4</span>,
+    <span class="t-num">style</span>: <span class="t-null">null</span>,
+    <span class="t-num">stickers</span>: [{ <span class="t-num">sticker_id</span>: <span class="t-num">6981</span>, <span class="t-num">slot</span>: <span class="t-num">2</span> }],
+    <span class="t-num">attribute</span>: [
+        { <span class="t-num">def_index</span>: <span class="t-num">113</span>, <span class="t-num">value_bytes</span>: <span class="t-key">Buffer</span>.<span class="t-bool">from</span>([<span class="t-num">69</span>, <span class="t-num">27</span>, <span class="t-num">0</span>, <span class="t-num">0</span>]) }  <span class="t-comment">// sticker slot 0 id,</span>
+        { <span class="t-num">def_index</span>: <span class="t-num">290</span>, <span class="t-num">value_bytes</span>: <span class="t-key">Buffer</span>.<span class="t-bool">from</span>([<span class="t-num">2</span>, <span class="t-num">0</span>, <span class="t-num">0</span>, <span class="t-num">0</span>]) }  <span class="t-comment">// sticker slot 0 schema,</span>
+    ],
+}</code></pre></div>
+
+                <h2 id="renamed">Old name</h2>
+                <p>Before 0.6.0 it was called <code>GcItemInput</code>. The old name still works, but it's deprecated and will be removed in the next breaking release.</p>
+
+                <nav class="pager" aria-label="Pagination"><a href="read-attribute.html"><small>Previous</small>readAttribute()</a><a href="resolved-item.html"><small>Next</small>ResolvedItem</a></nav>
+            </main>
+
+            <aside class="toc" aria-label="On this page">
+                <p class="toc-title">On this page</p>
+                <ul>
+                    <li><a href="#type">Type</a></li>
+                    <li><a href="#fields">Fields</a></li>
+                    <li><a href="#example">Example</a></li>
+                    <li><a href="#renamed">Old name</a></li>
+                </ul>
+            </aside>
+        </div>
+
+        <script src="docs.js"></script>
+    </body>
+</html>

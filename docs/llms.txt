@@ -1,0 +1,222 @@
+# CS2 Inventory Resolver
+
+> Turn raw CS2 Game Coordinator items into names, images and rarities.
+
+- Docs: https://bymykel.github.io/cs2-inventory-resolver/
+- Source: https://github.com/ByMykel/cs2-inventory-resolver
+- npm: https://www.npmjs.com/package/cs2-inventory-resolver
+
+It doesn't connect to Steam: the item data ships with the package.
+
+## Install
+
+```
+npm install cs2-inventory-resolver
+```
+
+## Usage
+
+```js
+import { resolveItem } from "cs2-inventory-resolver";
+
+const item = resolveItem({ def_index: 7, paint_index: 282, paint_wear: 0.3 });
+```
+
+```json
+{
+    "name": "AK-47 | Redline (Field-Tested)",
+    "display_name": "AK-47 | Redline (Field-Tested)",
+    "image": "https://community.akamai.steamstatic.com/economy/image/...",
+    "entity": "skin",
+    "rarity": { "id": "rarity_legendary_weapon", "name": "Classified", "display_name": "Classified", "color": "#d32ce6" },
+    "marketable": true,
+    "stattrak": false,
+    "souvenir": false,
+    "wear": { "id": "SFUI_InvTooltip_Wear_Amount_2", "name": "Field-Tested", "display_name": "Field-Tested" },
+    "movable": true,
+    "restriction": null,
+    "restriction_expires": null,
+    "attachments": []
+}
+```
+
+To read an inventory, pass the items from `globaloffensive` (https://github.com/DoctorMcKay/node-globaloffensive) as they are:
+
+```js
+cs2.on("connectedToGC", () => {
+    for (const item of cs2.inventory) {
+        console.log(resolveItem(item)?.name);
+    }
+});
+```
+
+## API
+
+| Export | Kind | What it is |
+| --- | --- | --- |
+| `resolveItem(item, options?)` | Function | Turns a raw item into a `ResolvedItem` |
+| `readAttribute(item, defIndex)` | Function | Reads one attribute of a raw item |
+| `RawItem` | Type, input | The item you pass |
+| `ResolveOptions` | Type, input | The options you pass: `{ language? }` |
+| `Language` | Type, input | `"en"` or `"zh-CN"` |
+| `ResolvedItem` | Type, output | What you get back |
+| `Attachment` | Type, output | A sticker, patch or charm on the item |
+| `ItemEntity` | Type, output | What kind of item it is, like `"skin"` |
+| `Rarity` | Type, output | The rarity, with its color |
+| `Restriction` | Type, output | What is blocking the item |
+| `Wear` | Type, output | Like `"Field-Tested"` |
+
+Types only exist in TypeScript.
+
+## resolveItem(item, options?)
+
+`function resolveItem(item: RawItem, options?: ResolveOptions): ResolvedItem | null`
+
+It returns `null` when the item isn't in the bundled data. That's usually a new item that's not in the package yet, so keep a fallback, like the `def_index`, until you update it.
+
+`ResolveOptions` is `{ language?: Language }`. `language` sets the language of `display_name`: `"en"` (default) or `"zh-CN"`. `name` is always English, the market name; use it for prices and links, and show `display_name` to people. Translations come from CSGO-API, in each language's word order: `AK-47（StatTrak™） | 红线 (久经沙场)`. An unsupported language throws.
+
+### RawItem
+
+The fields of the Game Coordinator's `CSOEconItem` that it reads. Any other field is ignored.
+
+- `def_index` (number): the item definition index.
+- `paint_index` (number, optional): the skin. `0` or missing means no skin.
+- `paint_wear` (number, optional): the wear float, from 0 to 1. Adds the wear to skin names.
+- `quality` (number, optional): `1` is Genuine and `3` is ★ (knives and gloves). Other values don't change anything.
+- `style` (number | null, optional): for pets, the color of the breed.
+- `origin` (number, optional): how the item was obtained. Default music kits have `0`, and they can't go into a storage unit.
+- `stickers` ({ sticker_id?, slot? }[], optional): the sticker slots. On stickers, patches, slabs and graffiti, the first one says which one it is. On weapons and agents, they're the attachments.
+- `attribute` ({ def_index, value_bytes? }[], optional): the raw attributes, with `value_bytes` as a `Buffer` (uint32, little-endian).
+
+### ResolvedItem
+
+- `name` (string): the name as on the Steam Community Market, like `StatTrak™ AK-47 | Redline (Field-Tested)`.
+- `display_name` (string): `name` in the requested language. The same as `name` in English, or when there's no translation.
+- `image` (string): the image URL.
+- `entity` (ItemEntity): what kind of item it is.
+- `rarity` (Rarity | null): `{ id, name, display_name, color }`, like `{ id: "rarity_legendary_weapon", name: "Classified", display_name: "Classified", color: "#d32ce6" }`. `null` for items without one, like keys.
+- `marketable` (boolean): if it can be sold on the Steam Community Market. Genuine skins can't.
+- `stattrak` (boolean): if it's StatTrak™: skins, knives and music kits.
+- `souvenir` (boolean): if it's a Souvenir skin.
+- `wear` (Wear | null): `{ id, name, display_name }`, like `{ id: "SFUI_InvTooltip_Wear_Amount_2", name: "Field-Tested", display_name: "久经沙场" }` in Chinese. `name` is one of `"Factory New"`, `"Minimal Wear"`, `"Field-Tested"`, `"Well-Worn"` or `"Battle-Scarred"`; the ids go from `SFUI_InvTooltip_Wear_Amount_0` to `_4`, the same as in CSGO-API. `null` for items without a skin.
+- `movable` (boolean): if it can be moved into or out of a storage unit.
+- `restriction` (Restriction | null): what is blocking this item right now.
+- `restriction_expires` (string | null): when the restriction ends, as an ISO 8601 date.
+- `attachments` (Attachment[]): the stickers or patches on the item, and its charm.
+
+### Attachment
+
+Only skins, weapons and agents have attachments. The stickers come first, in the order of the `stickers` array, then the charm. Unknown ids are kept, with `name: null`.
+
+- `entity`: `"sticker"` or `"patch"` for the slots (agents have patches), and `"keychain"`, `"highlight"` or `"sticker_slab"` for the charm.
+- `slot` (number): the sticker slot. Always `0` for the charm.
+- `id` (number): the sticker, patch or charm id.
+- `name`, `display_name`, `image` (string | null), `rarity` (Rarity | null), `marketable` (boolean): like in ResolvedItem.
+
+### Storage units
+
+`movable` is `false` for items with a restriction (even ★ knives and gloves), storage units, weapons without a skin, coins, medals and pets that aren't marketable, and the default music kits (`origin` 0). Everything else can be moved.
+
+### ItemEntity
+
+- `skin`: weapon skins, knives and gloves, and knives without a skin. `★ StatTrak™ Karambit | Fade (Factory New)`
+- `weapon`: weapons without a skin, like a default MAC-10 with a sticker. `MAC-10`
+- `sticker`: `Sticker | rain | Rio 2022`
+- `sticker_slab`: `Sticker Slab | rain | Rio 2022`
+- `patch`: `Patch | Crazy Banana`
+- `graffiti`: sealed graffiti. `Sealed Graffiti | X-Axes (Brick Red)`
+- `keychain`: charms. `Charm | Lil' Ava`
+- `highlight`: souvenir charms. `Souvenir Charm | Austin 2025 Highlight | chopper Double Kill`
+- `music_kit`: `StatTrak™ Music Kit | Daniel Sadowski, Crimson Assault`
+- `agent`: `Bloody Darryl The Strapped | The Professionals`
+- `crate`: cases, capsules and souvenir packages. `Gift Package`
+- `key`: case keys. `CS:GO Case Key`
+- `collectible`: coins, pins, medals and trophies. `5 Year Veteran Coin`
+- `tool`: name tags, storage units and other tools. `Name Tag`
+- `pet`: `Pet Chicken | Polish (Pink)`
+
+### Rarity
+
+`{ id, name, display_name, color }`. `name` is English, `display_name` is in the requested language. The same tier has a different name for skins, agents and everything else:
+
+- Skins: Consumer Grade (`rarity_common_weapon`, #b0c3d9), Industrial Grade (`rarity_uncommon_weapon`, #5e98d9), Mil-Spec Grade (`rarity_rare_weapon`, #4b69ff), Restricted (`rarity_mythical_weapon`, #8847ff), Classified (`rarity_legendary_weapon`, #d32ce6), Covert (`rarity_ancient_weapon`, #eb4b4b), Contraband (`rarity_contraband_weapon`, #e4ae39). Weapons without a skin: Stock (`rarity_default_weapon`, #ded6cc).
+- Agents: Distinguished (`rarity_rare_character`), Exceptional (`rarity_mythical_character`), Superior (`rarity_legendary_character`), Master (`rarity_ancient_character`).
+- Everything else: Default (`rarity_default`, #ded6cc), Base Grade (`rarity_common`, #b0c3d9), Highlight Base Grade (`rarity_common_highlight`, #ffd7aa), High Grade (`rarity_rare`, #4b69ff), Remarkable (`rarity_mythical`, #8847ff), Exotic (`rarity_legendary`, #d32ce6), Extraordinary (`rarity_ancient`, #eb4b4b, also gloves), Contraband (`rarity_contraband`, #e4ae39).
+
+### Restriction
+
+It comes from attribute 312. Restricted items can't be moved into or out of a storage unit.
+
+- `null`: nothing is blocking it. It doesn't mean it can be traded: medals and coins never can.
+- `"market_listed"`: listed on the Steam Community Market. It stays in the inventory until it sells. `restriction_expires` is `null`.
+- `"trade_protected"`: on trade protection until `restriction_expires`.
+
+## readAttribute(item, defIndex)
+
+`function readAttribute(item: Pick<RawItem, "attribute">, defIndex: number): number | undefined`
+
+Reads an attribute as a little-endian uint32. It returns `undefined` if the item doesn't have it. `0` is a real value for some attributes, so check for `undefined`.
+
+```js
+import { readAttribute } from "cs2-inventory-resolver";
+
+const musicKitId = readAttribute(item, 166);
+```
+
+## Old names
+
+Before 0.6.0, some exports had other names. They still work, but they're deprecated:
+
+- `getAttributeUint32` is now `readAttribute`
+- `GcItemInput` is now `RawItem`
+- `ResolvedItemData` is now `ResolvedItem`
+- `ItemEntry` and `InventoryData` are internal and will stop being exported
+
+## Resolution order
+
+Many items share a `def_index`, so the id that tells them apart can be the paint, an attribute or the first sticker slot. The first one found in the data wins:
+
+1. `skin`: `def_index` + `paint_index`
+2. `skin`: `def_index` of a knife, without `paint_index`
+3. `weapon`: `def_index` of a weapon, without `paint_index`
+4. `music_kit`: attribute 166, and 80 for StatTrak™
+5. `highlight`: attribute 314
+6. `sticker_slab`: attribute 321
+7. `keychain`: attribute 299
+8. `pet`: attribute 296 + `style`, on `def_index` 4681
+9. `graffiti`: `stickers[0]` + attribute 233
+10. `key`: `def_index`
+11. `crate`: `def_index`
+12. `collectible`: `def_index`
+13. `agent`: `def_index`
+14. `tool`: `def_index`
+15. `sticker_slab`: `stickers[0]`, on `def_index` 1355
+16. `patch`: `stickers[0]`, on `def_index` 4609
+17. `sticker`: `stickers[0]`, on `def_index` 1209
+
+Weapons come first, so a weapon with a sticker or a charm is the weapon. Sticker slabs come before charms, because slabs also have attribute 299. Stickers, patches and slabs share ids, so they only match their own `def_index`.
+
+## Attributes
+
+With their names in `items_game.txt`:
+
+- 80 `kill eater`: StatTrak™ skins and music kits
+- 140 `tournament event team1 id`: Souvenir skins
+- 166 `music id`: music kits
+- 233 `spray tint id`: the color of graffiti
+- 296 `pet id`: pets
+- 299 `keychain slot 0 id`: charms, and the charm on a weapon (also 314 and 321)
+- 312 `trade protected escrow date`: restriction
+- 314 `keychain slot 0 highlight`: souvenir charms
+- 321 `keychain slot 0 sticker`: sticker slabs
+
+## Skin names
+
+- `StatTrak™` with attribute 80, `Souvenir` with attribute 140, `Genuine` with `quality` 1.
+- On knives and gloves, the prefix goes after the star: `★ StatTrak™ Karambit | Fade (Factory New)`.
+- The wear needs `paint_index` and `paint_wear`: Factory New up to 0.07, Minimal Wear up to 0.15, Field-Tested up to 0.38, Well-Worn up to 0.45, Battle-Scarred above. Knives without a skin have no wear, and `wear` is `null`.
+
+## Data updates
+
+The data is a copy of `inventory.json` from CSGO-API (https://bymykel.github.io/CSGO-API/llms.txt). It's checked every day, together with the translated names, and each change is a new patch version, so `npm update` gets you the new items.

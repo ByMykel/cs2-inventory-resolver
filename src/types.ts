@@ -1,4 +1,7 @@
-/** Possible CS2 item entity types returned by {@link resolveItem}. */
+import type { Language } from './languages.js';
+
+export type { Language };
+
 export type ItemEntity =
   | 'skin'
   | 'weapon'
@@ -17,84 +20,97 @@ export type ItemEntity =
   | 'sticker_slab';
 
 /**
- * What currently blocks a specific item instance, derived from attribute 312
- * (`trade_protected_escrow_date`).
- *
- * - `'market_listed'` — listed on the Steam Community Market and kept in the
- *   inventory until it sells (escrow date is `0`).
- * - `'trade_protected'` — under a trade-protection / escrow hold (escrow date is a
- *   future timestamp).
- *
- * Restricted items cannot be moved into or out of a storage unit.
+ * Why the item can't be moved into or out of a storage unit right now.
+ * `null` in {@link ResolvedItem} doesn't mean tradable: medals and coins never are.
  */
 export type Restriction = 'market_listed' | 'trade_protected';
 
-/** The resolved information for a CS2 inventory item. */
-export interface ResolvedItemData {
-  /** The human-readable item name (e.g. `"AK-47 | Redline"`). */
+export interface Rarity {
+  id: string;
   name: string;
-  /** URL to the item's image. */
-  image: string;
-  /** The resolved item entity type. */
-  entity: ItemEntity;
-  /** The item's rarity, or `null` if the item has no rarity. */
-  rarity: {id: string; name: string; color: string} | null;
-  /** Whether the item is marketable on the Steam Community Market. */
+  /** `name` in the requested language. */
+  display_name: string;
+  color: string;
+}
+
+export interface ResolveOptions {
+  /** The language of `display_name`. `name` is always English. */
+  language?: Language;
+}
+
+export interface Wear {
+  /** The game's id, like `SFUI_InvTooltip_Wear_Amount_2`. */
+  id: string;
+  name: 'Factory New' | 'Minimal Wear' | 'Field-Tested' | 'Well-Worn' | 'Battle-Scarred';
+  /** `name` in the requested language. */
+  display_name: string;
+}
+
+export interface Attachment {
+  entity: Extract<ItemEntity, 'sticker' | 'patch' | 'keychain' | 'highlight' | 'sticker_slab'>;
+  /** Sticker slot, or `0` for the charm. */
+  slot: number;
+  id: number;
+  /** `null` when the id isn't in the bundled data. */
+  name: string | null;
+  display_name: string | null;
+  image: string | null;
+  rarity: Rarity | null;
   marketable: boolean;
-  /**
-   * What currently blocks this item instance, or `null`. See {@link Restriction}.
-   * `null` does not mean the item can be traded: medals and coins never can.
-   */
+}
+
+export interface ResolvedItem {
+  /** The Steam Community Market name, like `StatTrak™ AK-47 | Redline (Field-Tested)`. */
+  name: string;
+  /** `name` in the requested language, or in English if there's no translation. */
+  display_name: string;
+  image: string;
+  entity: ItemEntity;
+  rarity: Rarity | null;
+  /** Genuine skins are never marketable, whatever the data says. */
+  marketable: boolean;
+  stattrak: boolean;
+  souvenir: boolean;
+  /** `null` for items without a skin, including knives without one. */
+  wear: Wear | null;
+  /** If it can be moved into or out of a storage unit. */
+  movable: boolean;
   restriction: Restriction | null;
-  /**
-   * When the restriction expires, as an ISO 8601 string, or `null`.
-   * Always `null` for `'market_listed'` (held until sold).
-   */
+  /** ISO 8601. Always `null` for `'market_listed'`: it stays until it sells. */
   restriction_expires: string | null;
+  /** Stickers by slot, then the charm. */
+  attachments: Attachment[];
 }
 
-/**
- * Raw GC (Game Coordinator) item input accepted by {@link resolveItem}.
- *
- * This mirrors the relevant fields from the CS2 GC protobuf `CSOEconItem` message.
- */
-export interface GcItemInput {
-  /** The item definition index from the GC protobuf message. */
+/** The fields of the GC's `CSOEconItem` that the resolver reads. */
+export interface RawItem {
   def_index: number;
-  /** The paint/skin index. Non-zero for weapon skins. */
   paint_index?: number;
-  /**
-   * The item quality. Only `1` (Genuine) and `3` (★ knife/glove) affect resolution;
-   * StatTrak™ and Souvenir are detected from attributes 80 and 140, not from this field.
-   */
+  /** Only `1` (Genuine) and `3` (★) matter. StatTrak™ and Souvenir come from attributes. */
   quality?: number;
-  /** The paint wear float (0.0–1.0). Present only for skins. */
   paint_wear?: number;
-  /** The item style. For pets it is the breed color (e.g. `9` = Polish Pink). */
+  /** For pets, the breed color. */
   style?: number | null;
-  /** Sticker slots array. Also used for graffiti and sticker/patch items via `sticker_id`. */
-  stickers?: {sticker_id?: number}[];
-  /**
-   * Raw attribute array from the GC message.
-   *
-   * Used to extract `music_index` (def_index 166), `graffiti_tint` (def_index 233),
-   * `keychain_index` (def_index 299), `pet_id` (def_index 296),
-   * `highlight_index` (def_index 314),
-   * `sticker_slab_index` (def_index 321), and the
-   * `trade_protected_escrow_date` (def_index 312) via {@link getAttributeUint32}.
-   */
-  attribute?: {def_index: number; value_bytes?: Buffer}[];
+  /** Default music kits have origin `0`. */
+  origin?: number;
+  stickers?: { sticker_id?: number; slot?: number }[];
+  attribute?: { def_index: number; value_bytes?: Uint8Array }[];
 }
 
-/** A single entry in the inventory lookup tables. */
 export interface ItemEntry {
   name: string;
   image: string;
-  rarity: {id: string; name: string; color: string} | null;
+  rarity: Omit<Rarity, 'display_name'> | null;
   marketable: boolean;
 }
 
-/** The full shape of inventory.json from the API. */
+/**
+ * `data/inventory.json`. `skins` is keyed by `def_index`, then `paint_index`
+ * (`"null"` for knives without a skin); everything else by a single id.
+ */
+/** `data/names/<language>.json`: English name → translated name, only where they differ. */
+export type NameTable = Record<string, string>;
+
 export interface InventoryData {
   skins: Record<string, Record<string, ItemEntry>>;
   crates: Record<string, ItemEntry>;

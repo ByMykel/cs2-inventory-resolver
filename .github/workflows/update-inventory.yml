@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # release notes compare against the previous tag
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -30,40 +32,23 @@ jobs:
       - name: Update npm
         run: npm install -g npm@latest
 
-      - name: Fetch upstream inventory.json
-        run: |
-          set -euo pipefail
-          curl -sSfL --retry 3 --retry-delay 5 \
-            "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/inventory.json" \
-            -o "$RUNNER_TEMP/inventory.raw.json"
-          jq -e '
-            type == "object"
-            and ((["skins","crates","stickers","keychains","agents"] - keys) == [])
-            and (.skins | length) > 0
-          ' "$RUNNER_TEMP/inventory.raw.json" > /dev/null
-          jq -c . "$RUNNER_TEMP/inventory.raw.json" > "$RUNNER_TEMP/inventory.min.json"
-          mv "$RUNNER_TEMP/inventory.min.json" data/inventory.json
+      - name: Download item data
+        run: node scripts/update-data.mjs
 
       - name: Check for changes
         id: diff
         run: |
-          if git diff --quiet data/inventory.json; then
+          if git diff --quiet -- data && [ -z "$(git ls-files --others --exclude-standard data)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Snapshot previous state
-        if: steps.diff.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
-          git show HEAD:data/inventory.json > "$RUNNER_TEMP/inventory.old.json"
-          echo "PREV_VERSION=v$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
-
-      - name: Install, build and test
+      - name: Install, check, build and test
         if: steps.diff.outputs.changed == 'true'
         run: |
           npm ci
+          npm run typecheck
           npm run build
           npm test
 
@@ -72,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/inventory.json
+          git add data
           git commit -m "chore: update inventory data"
 
       - name: Bump patch version
@@ -89,12 +74,7 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          node scripts/release-notes.mjs \
-            "$RUNNER_TEMP/inventory.old.json" \
-            data/inventory.json \
-            "$PREV_VERSION" \
-            "${{ steps.version.outputs.version }}" \
-            > "$RUNNER_TEMP/release-notes.md"
+          node scripts/release-notes.mjs "${{ steps.version.outputs.version }}" > "$RUNNER_TEMP/release-notes.md"
           cat "$RUNNER_TEMP/release-notes.md"
 
       - name: Push commits and tag
