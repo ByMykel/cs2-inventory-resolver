@@ -13,7 +13,11 @@ async function download(language, file) {
 
 function pairInventory(en, translated, add) {
   if (!en || typeof en !== 'object') return;
-  if (typeof en.name === 'string') return add(en.name, translated?.name);
+  if (typeof en.name === 'string') {
+    add(en.name, translated?.name);
+    if (en.rarity) add(en.rarity.name, translated?.rarity?.name);
+    return;
+  }
   for (const key of Object.keys(en)) pairInventory(en[key], translated?.[key], add);
 }
 
@@ -30,8 +34,12 @@ export function buildNames({inventory, translatedInventory, skins, translatedSki
   };
 
   pairInventory(inventory, translatedInventory, add);
-  const byId = new Map(translatedSkins.map(skin => [skin.id, skin.name]));
-  for (const skin of skins) add(skin.name, byId.get(skin.id));
+  const byId = new Map(translatedSkins.map(skin => [skin.id, skin]));
+  for (const skin of skins) {
+    const translated = byId.get(skin.id);
+    add(skin.name, translated?.name);
+    if (skin.wear) add(skin.wear.name, translated?.wear?.name);
+  }
   return names;
 }
 

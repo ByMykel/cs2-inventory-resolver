@@ -28,6 +28,8 @@ export type Restriction = 'market_listed' | 'trade_protected';
 export interface Rarity {
   id: string;
   name: string;
+  /** `name` in the requested language. */
+  display_name: string;
   color: string;
 }
 
@@ -36,7 +38,13 @@ export interface ResolveOptions {
   language?: Language;
 }
 
-export type Wear = 'Factory New' | 'Minimal Wear' | 'Field-Tested' | 'Well-Worn' | 'Battle-Scarred';
+export interface Wear {
+  /** The game's id, like `SFUI_InvTooltip_Wear_Amount_2`. */
+  id: string;
+  name: 'Factory New' | 'Minimal Wear' | 'Field-Tested' | 'Well-Worn' | 'Battle-Scarred';
+  /** `name` in the requested language. */
+  display_name: string;
+}
 
 export interface Attachment {
   entity: Extract<ItemEntity, 'sticker' | 'patch' | 'keychain' | 'highlight' | 'sticker_slab'>;
@@ -92,7 +100,7 @@ export interface RawItem {
 export interface ItemEntry {
   name: string;
   image: string;
-  rarity: Rarity | null;
+  rarity: Omit<Rarity, 'display_name'> | null;
   marketable: boolean;
 }
 

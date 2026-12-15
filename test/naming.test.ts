@@ -51,8 +51,17 @@ describe('decorateSkinName', () => {
 });
 
 describe('getWear', () => {
-  it('is the wear of a skin', () => {
-    expect(getWear({def_index: 7, paint_index: 282, paint_wear: 0.3})).toBe('Field-Tested');
+  it('is the wear of a skin, with the game id', () => {
+    expect(getWear({def_index: 7, paint_index: 282, paint_wear: 0.3})).toEqual({
+      id: 'SFUI_InvTooltip_Wear_Amount_2',
+      name: 'Field-Tested',
+      display_name: 'Field-Tested',
+    });
+  });
+
+  it('translates the name', () => {
+    const wear = getWear({def_index: 7, paint_index: 282, paint_wear: 0.3}, {'Field-Tested': '久经沙场'});
+    expect(wear?.display_name).toBe('久经沙场');
   });
 
   it('is null without a skin or a paint_wear', () => {

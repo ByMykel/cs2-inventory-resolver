@@ -3,7 +3,7 @@ import {loadInventory, loadNames} from './data.js';
 import {DEFAULT_LANGUAGE} from './languages.js';
 import {findMatch} from './matchers.js';
 import {isMovable} from './movable.js';
-import {decorateSkinName, getWear, isSouvenir, isStatTrak} from './naming.js';
+import {decorateSkinName, getWear, isSouvenir, isStatTrak, localizeRarity, translate} from './naming.js';
 import {resolveRestriction} from './restriction.js';
 import {Quality} from './schema.js';
 import type {InventoryData, NameTable, RawItem, ResolvedItem, ResolveOptions} from './types.js';
@@ -26,14 +26,14 @@ export function resolveWith(item: RawItem, data: InventoryData, names?: NameTabl
 
   return {
     name,
-    display_name: names?.[name] ?? name,
+    display_name: translate(name, names),
     image: entry.image,
     entity,
-    rarity: entry.rarity,
+    rarity: localizeRarity(entry.rarity, names),
     marketable,
     stattrak: isStatTrak(item),
     souvenir: isSouvenir(item),
-    wear: getWear(item),
+    wear: getWear(item, names),
     movable: isMovable(item, {entity, marketable, restriction: restriction.restriction}),
     ...restriction,
     attachments: resolveAttachments(item, entity, data, names),

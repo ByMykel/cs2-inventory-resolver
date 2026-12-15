@@ -45,11 +45,11 @@ describe('resolveItem with the bundled data', () => {
       display_name: 'AK-47 | Redline (Field-Tested)',
       image: expect.stringMatching(/^https:\/\//),
       entity: 'skin',
-      rarity: {id: 'rarity_legendary_weapon', name: 'Classified', color: '#d32ce6'},
+      rarity: {id: 'rarity_legendary_weapon', name: 'Classified', display_name: 'Classified', color: '#d32ce6'},
       marketable: true,
       stattrak: false,
       souvenir: false,
-      wear: 'Field-Tested',
+      wear: {id: 'SFUI_InvTooltip_Wear_Amount_2', name: 'Field-Tested', display_name: 'Field-Tested'},
       movable: true,
       restriction: null,
       restriction_expires: null,
@@ -69,12 +69,14 @@ describe('resolveItem with the bundled data', () => {
     ]);
   });
 
-  it('cannot change the bundled data through a result', () => {
-    const result = resolveItem({def_index: 7, paint_index: 282})!;
-    expect(() => {
-      result.rarity!.color = 'changed';
-    }).toThrow(TypeError);
-    expect(resolveItem({def_index: 7, paint_index: 282})?.rarity?.color).toBe('#d32ce6');
+  it('returns new objects, so changing a result does not change the next one', () => {
+    const item = {def_index: 17, stickers: [{sticker_id: 6981}]};
+    const first = resolveItem(item)!;
+    first.rarity!.color = 'changed';
+    first.attachments[0]!.rarity!.color = 'changed';
+    const second = resolveItem(item)!;
+    expect(second.rarity?.color).not.toBe('changed');
+    expect(second.attachments[0]?.rarity?.color).not.toBe('changed');
   });
 
   it('returns null for an unknown item', () => {
@@ -94,6 +96,16 @@ describe('resolveItem in Chinese', () => {
     const result = resolveItem(item, {language: 'zh-CN'});
     expect(result?.display_name).toBe(expected);
     expect(result?.name).toBe(resolveItem(item)?.name);
+  });
+
+  it('translates the wear', () => {
+    const ak = resolveItem({def_index: 7, paint_index: 282, paint_wear: 0.3}, {language: 'zh-CN'});
+    expect(ak?.wear).toEqual({id: 'SFUI_InvTooltip_Wear_Amount_2', name: 'Field-Tested', display_name: '久经沙场'});
+  });
+
+  it('translates rarities', () => {
+    const ak = resolveItem({def_index: 7, paint_index: 282}, {language: 'zh-CN'});
+    expect(ak?.rarity).toEqual({id: 'rarity_legendary_weapon', name: 'Classified', display_name: '保密级', color: '#d32ce6'});
   });
 
   it('translates attachments', () => {

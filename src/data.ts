@@ -7,17 +7,8 @@ const require = createRequire(import.meta.url);
 let inventory: InventoryData | undefined;
 const names = new Map<Language, NameTable>();
 
-function deepFreeze<T>(value: T): T {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.values(value).forEach(deepFreeze);
-    Object.freeze(value);
-  }
-  return value;
-}
-
-// Frozen: results share its rarity objects with the caller.
 export function loadInventory(): InventoryData {
-  inventory ??= deepFreeze(require('../data/inventory.json') as InventoryData);
+  inventory ??= require('../data/inventory.json') as InventoryData;
   return inventory;
 }
 

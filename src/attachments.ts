@@ -1,4 +1,5 @@
 import {readAttribute} from './attributes.js';
+import {localizeRarity, translate} from './naming.js';
 import {Attribute} from './schema.js';
 import type {Attachment, InventoryData, ItemEntity, ItemEntry, NameTable, RawItem} from './types.js';
 
@@ -24,9 +25,9 @@ function attachment(
     slot,
     id,
     name,
-    display_name: name && (names?.[name] ?? name),
+    display_name: name && translate(name, names),
     image: entry?.image ?? null,
-    rarity: entry?.rarity ?? null,
+    rarity: localizeRarity(entry?.rarity ?? null, names),
     marketable: entry?.marketable ?? false,
   };
 }
