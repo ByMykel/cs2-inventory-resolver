@@ -4,19 +4,19 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-        <title>readAttribute · CS2 Inventory Resolver</title>
-        <meta name="description" content="Read an attribute of an item as a number." />
+        <title>readAttribute() · CS2 Inventory Resolver</title>
+        <meta name="description" content="Read one attribute of an item as a number." />
         <link rel="icon" href="favicon.ico" sizes="48x48" />
         <link rel="icon" href="favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://bymykel.github.io/cs2-inventory-resolver/read-attribute.html" />
-        <meta property="og:title" content="readAttribute · CS2 Inventory Resolver" />
-        <meta property="og:description" content="Read an attribute of an item as a number." />
+        <meta property="og:title" content="readAttribute() · CS2 Inventory Resolver" />
+        <meta property="og:description" content="Read one attribute of an item as a number." />
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="readAttribute · CS2 Inventory Resolver" />
-        <meta name="twitter:description" content="Read an attribute of an item as a number." />
+        <meta name="twitter:title" content="readAttribute() · CS2 Inventory Resolver" />
+        <meta name="twitter:description" content="Read one attribute of an item as a number." />
 
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
         <link rel="stylesheet" href="style.css" />
@@ -37,17 +37,19 @@
 
                 <nav aria-label="Documentation">
                     <div class="nav-group">
-                        <p class="nav-title">Overview</p>
+                        <p class="nav-title">Guide</p>
                         <ul>
-                            <li><a class="nav-link" href="index.html"><span>Quick start</span></a></li>
+                            <li><a class="nav-link" href="index.html"><span>Getting started</span></a></li>
                             <li><a class="nav-link" href="how-it-works.html"><span>How it works</span></a></li>
+                            <li><a class="nav-link" href="translations.html"><span>Translations</span></a></li>
+                            <li><a class="nav-link" href="storage-units.html"><span>Storage units</span></a></li>
                         </ul>
                     </div>
                     <div class="nav-group">
-                        <p class="nav-title">Functions</p>
+                        <p class="nav-title">API</p>
                         <ul>
-                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem</span></a></li>
-                            <li><a class="nav-link" href="read-attribute.html" aria-current="page"><span>readAttribute</span></a></li>
+                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem()</span></a></li>
+                            <li><a class="nav-link" href="read-attribute.html" aria-current="page"><span>readAttribute()</span></a></li>
                         </ul>
                     </div>
                     <div class="nav-group">
@@ -55,9 +57,6 @@
                         <ul>
                             <li><a class="nav-link" href="raw-item.html"><span>RawItem</span></a></li>
                             <li><a class="nav-link" href="resolved-item.html"><span>ResolvedItem</span></a></li>
-                            <li><a class="nav-link" href="item-entity.html"><span>ItemEntity</span><span class="nav-count">15</span></a></li>
-                            <li><a class="nav-link" href="restriction.html"><span>Restriction</span><span class="nav-count">2</span></a></li>
-                            <li><a class="nav-link" href="rarity.html"><span>Rarity</span><span class="nav-count">20</span></a></li>
                         </ul>
                     </div>
                     <hr class="nav-sep" />
@@ -69,20 +68,20 @@
             </aside>
 
             <main id="content">
-                <h1>readAttribute</h1>
-                <p class="subtitle">Read an attribute of an item as a number.</p>
+                <h1>readAttribute()</h1>
+                <p class="subtitle">Read one attribute of an item as a number.</p>
 
-                <h2 id="signature">Signature</h2>
-                <div class="code-block"><div class="code-head"><span class="code-label">TypeScript</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code><span class="t-bool">function</span> <span class="t-key">readAttribute</span>(<span class="t-num">item</span>: <span class="t-key">Pick</span>&lt;<span class="t-key">RawItem</span>, <span class="t-str">"attribute"</span>&gt;, <span class="t-num">defIndex</span>: <span class="t-key">number</span>): <span class="t-key">number</span> | <span class="t-null">undefined</span>;</code></pre></div>
+                <h2 id="type">Type</h2>
+                <div class="code-block"><div class="code-head"><span class="code-label">TypeScript</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code><span class="t-bool">function</span> <span class="t-key">readAttribute</span>(<span class="t-num">item</span>: <span class="t-key">RawItem</span>, <span class="t-num">defIndex</span>: <span class="t-key">number</span>): <span class="t-key">number</span> | <span class="t-null">undefined</span></code></pre></div>
 
-                <h2 id="parameters">Parameters</h2>
-                <div class="table-wrap"><table><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead><tbody>
-                    <tr><td><code>item</code></td><td><span class="type"><a href="raw-item.html"><code>RawItem</code></a></span></td><td>Anything with an <code>attribute</code> array.</td></tr>
-                    <tr><td><code>defIndex</code></td><td><span class="type">number</span></td><td>The attribute, like <code>166</code> for the music kit. The names are in <code>items_game.txt</code>.</td></tr>
-                </tbody></table></div>
-
-                <h2 id="returns">Returns</h2>
-                <p>The first 4 bytes of <code>value_bytes</code> as a little-endian uint32, or <code>undefined</code> if the item doesn't have the attribute. Check for <code>undefined</code>, not for a falsy value: <code>0</code> is a real value for some attributes.</p>
+                <h2 id="details">Details</h2>
+                <ul>
+                    <li><code>defIndex</code> is the attribute, like <code>166</code> for the music kit. The names are in <code>items_game.txt</code>.</li>
+                    <li>Returns the first 4 bytes of <code>value_bytes</code> as a little-endian uint32, or <code>undefined</code> if the item doesn't have the attribute.</li>
+                    <li>Check for <code>undefined</code>, not for a falsy value: <code>0</code> is a real value for some attributes.</li>
+                    <li><code>value_bytes</code> can be a <code>Buffer</code> or a plain <code>Uint8Array</code>, like after Electron's IPC.</li>
+                </ul>
+                <p>You only need it for attributes <a href="resolve-item.html"><code>resolveItem()</code></a> doesn't read.</p>
 
                 <h2 id="example">Example</h2>
                 <div class="code-block"><div class="code-head"><span class="code-label">JavaScript</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code><span class="t-bool">import</span> { readAttribute } <span class="t-bool">from</span> <span class="t-str">"cs2-inventory-resolver"</span>;
@@ -93,15 +92,14 @@
                 <h2 id="renamed">Old name</h2>
                 <p>Before 0.6.0 it was called <code>getAttributeUint32</code>. The old name still works, but it's deprecated and will be removed in the next breaking release.</p>
 
-                <nav class="pager" aria-label="Pagination"><a href="resolve-item.html"><small>Previous</small>resolveItem</a><a href="raw-item.html"><small>Next</small>RawItem</a></nav>
+                <nav class="pager" aria-label="Pagination"><a href="resolve-item.html"><small>Previous</small>resolveItem()</a><a href="raw-item.html"><small>Next</small>RawItem</a></nav>
             </main>
 
             <aside class="toc" aria-label="On this page">
                 <p class="toc-title">On this page</p>
                 <ul>
-                    <li><a href="#signature">Signature</a></li>
-                    <li><a href="#parameters">Parameters</a></li>
-                    <li><a href="#returns">Returns</a></li>
+                    <li><a href="#type">Type</a></li>
+                    <li><a href="#details">Details</a></li>
                     <li><a href="#example">Example</a></li>
                     <li><a href="#renamed">Old name</a></li>
                 </ul>

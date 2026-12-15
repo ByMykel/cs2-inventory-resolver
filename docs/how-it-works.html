@@ -37,17 +37,19 @@
 
                 <nav aria-label="Documentation">
                     <div class="nav-group">
-                        <p class="nav-title">Overview</p>
+                        <p class="nav-title">Guide</p>
                         <ul>
-                            <li><a class="nav-link" href="index.html"><span>Quick start</span></a></li>
+                            <li><a class="nav-link" href="index.html"><span>Getting started</span></a></li>
                             <li><a class="nav-link" href="how-it-works.html" aria-current="page"><span>How it works</span></a></li>
+                            <li><a class="nav-link" href="translations.html"><span>Translations</span></a></li>
+                            <li><a class="nav-link" href="storage-units.html"><span>Storage units</span></a></li>
                         </ul>
                     </div>
                     <div class="nav-group">
-                        <p class="nav-title">Functions</p>
+                        <p class="nav-title">API</p>
                         <ul>
-                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem</span></a></li>
-                            <li><a class="nav-link" href="read-attribute.html"><span>readAttribute</span></a></li>
+                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem()</span></a></li>
+                            <li><a class="nav-link" href="read-attribute.html"><span>readAttribute()</span></a></li>
                         </ul>
                     </div>
                     <div class="nav-group">
@@ -55,9 +57,6 @@
                         <ul>
                             <li><a class="nav-link" href="raw-item.html"><span>RawItem</span></a></li>
                             <li><a class="nav-link" href="resolved-item.html"><span>ResolvedItem</span></a></li>
-                            <li><a class="nav-link" href="item-entity.html"><span>ItemEntity</span><span class="nav-count">15</span></a></li>
-                            <li><a class="nav-link" href="restriction.html"><span>Restriction</span><span class="nav-count">2</span></a></li>
-                            <li><a class="nav-link" href="rarity.html"><span>Rarity</span><span class="nav-count">20</span></a></li>
                         </ul>
                     </div>
                     <hr class="nav-sep" />
@@ -122,11 +121,11 @@
                     <tr><td><code>233</code></td><td><code>spray tint id</code></td><td>The color of graffiti</td></tr>
                     <tr><td><code>296</code></td><td><code>pet id</code></td><td>Pets</td></tr>
                     <tr><td><code>299</code></td><td><code>keychain slot 0 id</code></td><td>Charms</td></tr>
-                    <tr><td><code>312</code></td><td><code>trade protected escrow date</code></td><td><a href="restriction.html"><code>Restriction</code></a></td></tr>
+                    <tr><td><code>312</code></td><td><code>trade protected escrow date</code></td><td><a href="resolved-item.html#restriction">Restriction</a></td></tr>
                     <tr><td><code>314</code></td><td><code>keychain slot 0 highlight</code></td><td>Souvenir charms</td></tr>
                     <tr><td><code>321</code></td><td><code>keychain slot 0 sticker</code></td><td>Sticker slabs</td></tr>
                 </tbody></table></div>
-                <p>All of them are in <a href="https://github.com/ByMykel/cs2-inventory-resolver/blob/main/src/schema.ts"><code>schema.ts</code></a>.</p>
+                <p>Attributes <code>299</code>, <code>314</code> and <code>321</code> are also how the charm on a weapon is found, for <a href="resolved-item.html#attachment">attachments</a>. All of them are in <a href="https://github.com/ByMykel/cs2-inventory-resolver/blob/main/src/schema.ts"><code>schema.ts</code></a>.</p>
 
                 <h2 id="names">Skin names</h2>
                 <p>The data has the base name, like <code>AK-47 | Redline</code> or <code>★ Karambit | Fade</code>, and the rest comes from the item:</p>
@@ -136,20 +135,13 @@
                     <tr><td><code>Genuine</code></td><td><code>quality</code> <code>1</code></td><td><code>Genuine P250 | X-Ray</code></td></tr>
                     <tr><td>Wear</td><td><code>paint_index</code> and <code>paint_wear</code></td><td><code>AK-47 | Redline (Field-Tested)</code></td></tr>
                 </tbody></table></div>
-                <p>On knives and gloves, the prefix goes after the star: <code>★ StatTrak™ Karambit | Fade (Factory New)</code>. Knives without a skin have no wear.</p>
-                <div class="table-wrap"><table><thead><tr><th scope="col">Wear</th><th scope="col"><code>paint_wear</code></th></tr></thead><tbody>
-                    <tr><td>Factory New</td><td>0 – 0.07</td></tr>
-                    <tr><td>Minimal Wear</td><td>0.07 – 0.15</td></tr>
-                    <tr><td>Field-Tested</td><td>0.15 – 0.38</td></tr>
-                    <tr><td>Well-Worn</td><td>0.38 – 0.45</td></tr>
-                    <tr><td>Battle-Scarred</td><td>0.45 – 1</td></tr>
-                </tbody></table></div>
+                <p>On knives and gloves, the prefix goes after the star: <code>★ StatTrak™ Karambit | Fade (Factory New)</code>. Knives without a skin have no wear. The tiers are on the <a href="resolved-item.html#wear">Wear</a> page.</p>
 
                 <h2 id="updates">Data updates</h2>
-                <p>The data is a copy of <code>inventory.json</code> from <a href="https://bymykel.github.io/CSGO-API/">CSGO-API</a>. A <a href="https://github.com/ByMykel/cs2-inventory-resolver/blob/main/.github/workflows/update-inventory.yml">workflow</a> checks it every day, and when it changes, it runs the tests and publishes a new patch version.</p>
+                <p>The data is a copy of <code>inventory.json</code> from <a href="https://bymykel.github.io/CSGO-API/">CSGO-API</a>. A <a href="https://github.com/ByMykel/cs2-inventory-resolver/blob/main/.github/workflows/update-inventory.yml">workflow</a> checks it every day, and when it changes, it runs the tests and publishes a new patch version. The <a href="translations.html">translated names</a> come from the same place, in the same update.</p>
                 <p>Each one has a <a href="https://github.com/ByMykel/cs2-inventory-resolver/releases">release</a> with the items that were added, removed or updated.</p>
 
-                <nav class="pager" aria-label="Pagination"><a href="index.html"><small>Previous</small>Quick start</a><a href="resolve-item.html"><small>Next</small>resolveItem</a></nav>
+                <nav class="pager" aria-label="Pagination"><a href="index.html"><small>Previous</small>Getting started</a><a href="translations.html"><small>Next</small>Translations</a></nav>
             </main>
 
             <aside class="toc" aria-label="On this page">

@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <title>RawItem · CS2 Inventory Resolver</title>
-        <meta name="description" content="The fields of the Game Coordinator's CSOEconItem that resolveItem reads." />
+        <meta name="description" content="The item you pass: the fields of the Game Coordinator's CSOEconItem that are read." />
         <link rel="icon" href="favicon.ico" sizes="48x48" />
         <link rel="icon" href="favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -13,10 +13,10 @@
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://bymykel.github.io/cs2-inventory-resolver/raw-item.html" />
         <meta property="og:title" content="RawItem · CS2 Inventory Resolver" />
-        <meta property="og:description" content="The fields of the Game Coordinator's CSOEconItem that resolveItem reads." />
+        <meta property="og:description" content="The item you pass: the fields of the Game Coordinator's CSOEconItem that are read." />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="RawItem · CS2 Inventory Resolver" />
-        <meta name="twitter:description" content="The fields of the Game Coordinator's CSOEconItem that resolveItem reads." />
+        <meta name="twitter:description" content="The item you pass: the fields of the Game Coordinator's CSOEconItem that are read." />
 
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
         <link rel="stylesheet" href="style.css" />
@@ -37,17 +37,19 @@
 
                 <nav aria-label="Documentation">
                     <div class="nav-group">
-                        <p class="nav-title">Overview</p>
+                        <p class="nav-title">Guide</p>
                         <ul>
-                            <li><a class="nav-link" href="index.html"><span>Quick start</span></a></li>
+                            <li><a class="nav-link" href="index.html"><span>Getting started</span></a></li>
                             <li><a class="nav-link" href="how-it-works.html"><span>How it works</span></a></li>
+                            <li><a class="nav-link" href="translations.html"><span>Translations</span></a></li>
+                            <li><a class="nav-link" href="storage-units.html"><span>Storage units</span></a></li>
                         </ul>
                     </div>
                     <div class="nav-group">
-                        <p class="nav-title">Functions</p>
+                        <p class="nav-title">API</p>
                         <ul>
-                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem</span></a></li>
-                            <li><a class="nav-link" href="read-attribute.html"><span>readAttribute</span></a></li>
+                            <li><a class="nav-link" href="resolve-item.html"><span>resolveItem()</span></a></li>
+                            <li><a class="nav-link" href="read-attribute.html"><span>readAttribute()</span></a></li>
                         </ul>
                     </div>
                     <div class="nav-group">
@@ -55,9 +57,6 @@
                         <ul>
                             <li><a class="nav-link" href="raw-item.html" aria-current="page"><span>RawItem</span></a></li>
                             <li><a class="nav-link" href="resolved-item.html"><span>ResolvedItem</span></a></li>
-                            <li><a class="nav-link" href="item-entity.html"><span>ItemEntity</span><span class="nav-count">15</span></a></li>
-                            <li><a class="nav-link" href="restriction.html"><span>Restriction</span><span class="nav-count">2</span></a></li>
-                            <li><a class="nav-link" href="rarity.html"><span>Rarity</span><span class="nav-count">20</span></a></li>
                         </ul>
                     </div>
                     <hr class="nav-sep" />
@@ -70,27 +69,40 @@
 
             <main id="content">
                 <h1>RawItem</h1>
-                <p class="subtitle">The fields of the Game Coordinator's CSOEconItem that resolveItem reads.</p>
+                <p class="subtitle">The item you pass: the fields of the Game Coordinator's CSOEconItem that are read.</p>
+
+                <h2 id="type">Type</h2>
+                <div class="code-block"><div class="code-head"><span class="code-label">TypeScript</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code>interface <span class="t-key">RawItem</span> {
+    <span class="t-num">def_index</span>: <span class="t-key">number</span>;
+    paint_index?: <span class="t-key">number</span>;
+    paint_wear?: <span class="t-key">number</span>;
+    quality?: <span class="t-key">number</span>;
+    style?: <span class="t-key">number</span> | <span class="t-null">null</span>;
+    origin?: <span class="t-key">number</span>;
+    stickers?: { sticker_id?: <span class="t-key">number</span>; slot?: <span class="t-key">number</span> }[];
+    attribute?: { <span class="t-num">def_index</span>: <span class="t-key">number</span>; value_bytes?: <span class="t-key">Uint8Array</span> }[];
+}</code></pre></div>
 
                 <h2 id="fields">Fields</h2>
-                <p>Items from <code>globaloffensive</code> already have this shape, and any other field is ignored.</p>
-                <div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead><tbody>
-                    <tr><td><code>def_index</code></td><td><span class="type">number</span></td><td>The item definition index.</td></tr>
-                    <tr><td><code>paint_index</code></td><td><span class="type">number</span><span class="opt">optional</span></td><td>The skin. <code>0</code> or missing means no skin.</td></tr>
-                    <tr><td><code>paint_wear</code></td><td><span class="type">number</span><span class="opt">optional</span></td><td>The wear float, from <code>0</code> to <code>1</code>. Adds the wear to skin names.</td></tr>
-                    <tr><td><code>quality</code></td><td><span class="type">number</span><span class="opt">optional</span></td><td><code>1</code> is Genuine and <code>3</code> is ★ (knives and gloves). Other values don't change anything.</td></tr>
-                    <tr><td><code>style</code></td><td><span class="type">number | null</span><span class="opt">optional</span></td><td>For pets, the color of the breed.</td></tr>
-                    <tr><td><code>stickers</code></td><td><span class="type">array</span><div class="shape">{ sticker_id? }[]</div><span class="opt">optional</span></td><td>The sticker slots. The first one identifies stickers, patches, slabs and graffiti.</td></tr>
-                    <tr><td><code>attribute</code></td><td><span class="type">array</span><div class="shape">{ def_index, value_bytes? }[]</div><span class="opt">optional</span></td><td>The raw attributes, with <code>value_bytes</code> as a <code>Buffer</code>. See <a href="how-it-works.html#attributes">the ones it reads</a>.</td></tr>
+                <p>Items from <code>globaloffensive</code> already have this shape. Any other field is ignored.</p>
+                <div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead><tbody>
+                    <tr><td><code>def_index</code></td><td>The item definition index.</td></tr>
+                    <tr><td><code>paint_index</code></td><td>The skin. <code>0</code> or missing means no skin.</td></tr>
+                    <tr><td><code>paint_wear</code></td><td>The wear float, from <code>0</code> to <code>1</code>.</td></tr>
+                    <tr><td><code>quality</code></td><td><code>1</code> is Genuine and <code>3</code> is ★ (knives and gloves). Other values don't change anything.</td></tr>
+                    <tr><td><code>style</code></td><td>For pets, the color of the breed.</td></tr>
+                    <tr><td><code>origin</code></td><td>How the item was obtained. Default music kits have <code>0</code>, and they can't go into a storage unit.</td></tr>
+                    <tr><td><code>stickers</code></td><td>On stickers, patches, slabs and graffiti, the first one says which one it is. On weapons and agents, they're the <a href="resolved-item.html#attachment">attachments</a>.</td></tr>
+                    <tr><td><code>attribute</code></td><td>The raw attributes. <code>value_bytes</code> can be a <code>Buffer</code> or a plain <code>Uint8Array</code>. See <a href="how-it-works.html#attributes">the ones that are read</a>.</td></tr>
                 </tbody></table></div>
 
                 <h2 id="example">Example</h2>
-                <p>A default MAC-10 with a sticker, as the Game Coordinator sends it. It resolves to <code>MAC-10</code>, not to the sticker.</p>
+                <p>A default MAC-10 with a sticker, as the Game Coordinator sends it. It resolves to <code>MAC-10</code>, with the sticker in <code>attachments</code>.</p>
                 <div class="code-block"><div class="code-head"><span class="code-label">JavaScript</span><button type="button" class="copy" aria-label="Copy code"></button></div><pre><code>{
     <span class="t-num">def_index</span>: <span class="t-num">17</span>,
     <span class="t-num">quality</span>: <span class="t-num">4</span>,
     <span class="t-num">style</span>: <span class="t-null">null</span>,
-    <span class="t-num">stickers</span>: [{ <span class="t-num">sticker_id</span>: <span class="t-num">6981</span> }],
+    <span class="t-num">stickers</span>: [{ <span class="t-num">sticker_id</span>: <span class="t-num">6981</span>, <span class="t-num">slot</span>: <span class="t-num">2</span> }],
     <span class="t-num">attribute</span>: [
         { <span class="t-num">def_index</span>: <span class="t-num">113</span>, <span class="t-num">value_bytes</span>: <span class="t-key">Buffer</span>.<span class="t-bool">from</span>([<span class="t-num">69</span>, <span class="t-num">27</span>, <span class="t-num">0</span>, <span class="t-num">0</span>]) }  <span class="t-comment">// sticker slot 0 id,</span>
         { <span class="t-num">def_index</span>: <span class="t-num">290</span>, <span class="t-num">value_bytes</span>: <span class="t-key">Buffer</span>.<span class="t-bool">from</span>([<span class="t-num">2</span>, <span class="t-num">0</span>, <span class="t-num">0</span>, <span class="t-num">0</span>]) }  <span class="t-comment">// sticker slot 0 schema,</span>
@@ -100,12 +112,13 @@
                 <h2 id="renamed">Old name</h2>
                 <p>Before 0.6.0 it was called <code>GcItemInput</code>. The old name still works, but it's deprecated and will be removed in the next breaking release.</p>
 
-                <nav class="pager" aria-label="Pagination"><a href="read-attribute.html"><small>Previous</small>readAttribute</a><a href="resolved-item.html"><small>Next</small>ResolvedItem</a></nav>
+                <nav class="pager" aria-label="Pagination"><a href="read-attribute.html"><small>Previous</small>readAttribute()</a><a href="resolved-item.html"><small>Next</small>ResolvedItem</a></nav>
             </main>
 
             <aside class="toc" aria-label="On this page">
                 <p class="toc-title">On this page</p>
                 <ul>
+                    <li><a href="#type">Type</a></li>
                     <li><a href="#fields">Fields</a></li>
                     <li><a href="#example">Example</a></li>
                     <li><a href="#renamed">Old name</a></li>

@@ -25,12 +25,18 @@ const item = resolveItem({ def_index: 7, paint_index: 282, paint_wear: 0.3 });
 ```json
 {
     "name": "AK-47 | Redline (Field-Tested)",
+    "display_name": "AK-47 | Redline (Field-Tested)",
     "image": "https://community.akamai.steamstatic.com/economy/image/...",
     "entity": "skin",
     "rarity": { "id": "rarity_legendary_weapon", "name": "Classified", "color": "#d32ce6" },
     "marketable": true,
+    "stattrak": false,
+    "souvenir": false,
+    "wear": "Field-Tested",
+    "movable": true,
     "restriction": null,
-    "restriction_expires": null
+    "restriction_expires": null,
+    "attachments": []
 }
 ```
 
@@ -44,11 +50,31 @@ cs2.on("connectedToGC", () => {
 });
 ```
 
-## resolveItem(item)
+## API
 
-`function resolveItem(item: RawItem): ResolvedItem | null`
+| Export | Kind | What it is |
+| --- | --- | --- |
+| `resolveItem(item, options?)` | Function | Turns a raw item into a `ResolvedItem` |
+| `readAttribute(item, defIndex)` | Function | Reads one attribute of a raw item |
+| `RawItem` | Type, input | The item you pass |
+| `ResolveOptions` | Type, input | The options you pass: `{ language? }` |
+| `Language` | Type, input | `"en"` or `"zh-CN"` |
+| `ResolvedItem` | Type, output | What you get back |
+| `Attachment` | Type, output | A sticker, patch or charm on the item |
+| `ItemEntity` | Type, output | What kind of item it is, like `"skin"` |
+| `Rarity` | Type, output | The rarity, with its color |
+| `Restriction` | Type, output | What is blocking the item |
+| `Wear` | Type, output | Like `"Field-Tested"` |
+
+Types only exist in TypeScript.
+
+## resolveItem(item, options?)
+
+`function resolveItem(item: RawItem, options?: ResolveOptions): ResolvedItem | null`
 
 It returns `null` when the item isn't in the bundled data. That's usually a new item that's not in the package yet, so keep a fallback, like the `def_index`, until you update it.
+
+`ResolveOptions` is `{ language?: Language }`. `language` sets the language of `display_name`: `"en"` (default) or `"zh-CN"`. `name` is always English, the market name; use it for prices and links, and show `display_name` to people. Translations come from CSGO-API, in each language's word order: `AK-47（StatTrak™） | 红线 (久经沙场)`. An unsupported language throws.
 
 ### RawItem
 
@@ -59,18 +85,38 @@ The fields of the Game Coordinator's `CSOEconItem` that it reads. Any other fiel
 - `paint_wear` (number, optional): the wear float, from 0 to 1. Adds the wear to skin names.
 - `quality` (number, optional): `1` is Genuine and `3` is ★ (knives and gloves). Other values don't change anything.
 - `style` (number | null, optional): for pets, the color of the breed.
-- `stickers` ({ sticker_id? }[], optional): the sticker slots. The first one identifies stickers, patches, slabs and graffiti.
+- `origin` (number, optional): how the item was obtained. Default music kits have `0`, and they can't go into a storage unit.
+- `stickers` ({ sticker_id?, slot? }[], optional): the sticker slots. On stickers, patches, slabs and graffiti, the first one says which one it is. On weapons and agents, they're the attachments.
 - `attribute` ({ def_index, value_bytes? }[], optional): the raw attributes, with `value_bytes` as a `Buffer` (uint32, little-endian).
 
 ### ResolvedItem
 
 - `name` (string): the name as on the Steam Community Market, like `StatTrak™ AK-47 | Redline (Field-Tested)`.
+- `display_name` (string): `name` in the requested language. The same as `name` in English, or when there's no translation.
 - `image` (string): the image URL.
 - `entity` (ItemEntity): what kind of item it is.
 - `rarity` (Rarity | null): `{ id, name, color }`, like `{ id: "rarity_legendary_weapon", name: "Classified", color: "#d32ce6" }`. `null` for items without one, like keys.
 - `marketable` (boolean): if it can be sold on the Steam Community Market. Genuine skins can't.
+- `stattrak` (boolean): if it's StatTrak™: skins, knives and music kits.
+- `souvenir` (boolean): if it's a Souvenir skin.
+- `wear` (Wear | null): `"Factory New"`, `"Minimal Wear"`, `"Field-Tested"`, `"Well-Worn"` or `"Battle-Scarred"`. `null` for items without a skin.
+- `movable` (boolean): if it can be moved into or out of a storage unit.
 - `restriction` (Restriction | null): what is blocking this item right now.
 - `restriction_expires` (string | null): when the restriction ends, as an ISO 8601 date.
+- `attachments` (Attachment[]): the stickers or patches on the item, and its charm.
+
+### Attachment
+
+Only skins, weapons and agents have attachments. The stickers come first, in the order of the `stickers` array, then the charm. Unknown ids are kept, with `name: null`.
+
+- `entity`: `"sticker"` or `"patch"` for the slots (agents have patches), and `"keychain"`, `"highlight"` or `"sticker_slab"` for the charm.
+- `slot` (number): the sticker slot. Always `0` for the charm.
+- `id` (number): the sticker, patch or charm id.
+- `name`, `display_name`, `image` (string | null), `rarity` (Rarity | null), `marketable` (boolean): like in ResolvedItem.
+
+### Storage units
+
+`movable` is `false` for items with a restriction (even ★ knives and gloves), storage units, weapons without a skin, coins, medals and pets that aren't marketable, and the default music kits (`origin` 0). Everything else can be moved.
 
 ### ItemEntity
 
@@ -160,7 +206,7 @@ With their names in `items_game.txt`:
 - 166 `music id`: music kits
 - 233 `spray tint id`: the color of graffiti
 - 296 `pet id`: pets
-- 299 `keychain slot 0 id`: charms
+- 299 `keychain slot 0 id`: charms, and the charm on a weapon (also 314 and 321)
 - 312 `trade protected escrow date`: restriction
 - 314 `keychain slot 0 highlight`: souvenir charms
 - 321 `keychain slot 0 sticker`: sticker slabs
@@ -169,8 +215,8 @@ With their names in `items_game.txt`:
 
 - `StatTrak™` with attribute 80, `Souvenir` with attribute 140, `Genuine` with `quality` 1.
 - On knives and gloves, the prefix goes after the star: `★ StatTrak™ Karambit | Fade (Factory New)`.
-- The wear needs `paint_index` and `paint_wear`: Factory New up to 0.07, Minimal Wear up to 0.15, Field-Tested up to 0.38, Well-Worn up to 0.45, Battle-Scarred above. Knives without a skin have no wear.
+- The wear needs `paint_index` and `paint_wear`: Factory New up to 0.07, Minimal Wear up to 0.15, Field-Tested up to 0.38, Well-Worn up to 0.45, Battle-Scarred above. Knives without a skin have no wear, and `wear` is `null`.
 
-## Data
+## Data updates
 
-The data is a copy of `inventory.json` from CSGO-API (https://bymykel.github.io/CSGO-API/llms.txt). It's checked every day, and each change is a new patch version, so `npm update` gets you the new items.
+The data is a copy of `inventory.json` from CSGO-API (https://bymykel.github.io/CSGO-API/llms.txt). It's checked every day, together with the translated names, and each change is a new patch version, so `npm update` gets you the new items.
