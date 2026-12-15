@@ -14,10 +14,16 @@
     "resolver",
     "valve"
   ],
+  "homepage": "https://bymykel.github.io/cs2-inventory-resolver/",
+  "bugs": {
+    "url": "https://github.com/ByMykel/cs2-inventory-resolver/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ByMykel/cs2-inventory-resolver.git"
   },
+  "license": "MIT",
+  "author": "ByMykel",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -31,9 +37,16 @@
     "dist/",
     "data/"
   ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run"
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
