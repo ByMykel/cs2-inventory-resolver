@@ -120,10 +120,24 @@ describe('result', () => {
     const result = resolveWith({def_index: 1210, attribute: [attr(312, 0)]}, data);
     expect(result).toEqual({
       ...entry('crate 1210'),
+      display_name: 'crate 1210',
       entity: 'crate',
+      stattrak: false,
+      souvenir: false,
+      wear: null,
+      movable: false,
       restriction: 'market_listed',
       restriction_expires: null,
+      attachments: [],
     });
+  });
+
+  it('translates the full name, and falls back to English', () => {
+    const names = {'StatTrak™ skin 7/282': 'skin 7/282（StatTrak™）', 'crate 1210': '箱子'};
+    const statTrak = {def_index: 7, paint_index: 282, attribute: [attr(80, 0)]};
+    expect(resolveWith(statTrak, data, names)?.display_name).toBe('skin 7/282（StatTrak™）');
+    expect(resolveWith({def_index: 1210}, data, names)?.display_name).toBe('箱子');
+    expect(resolveWith({def_index: 7, paint_index: 282}, data, names)?.display_name).toBe('skin 7/282');
   });
 
   it('only decorates skin names', () => {

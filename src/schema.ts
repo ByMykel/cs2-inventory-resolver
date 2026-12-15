@@ -26,6 +26,7 @@ export const DefIndex = {
   /** A `keychain` item in items_game. */
   StickerSlab: 1355,
   Patch: 4609,
+  StorageUnit: 1201,
   Pet: 4681,
 } as const;
 
@@ -34,4 +35,9 @@ export const Quality = {
   Genuine: 1,
   /** ★ knives and gloves. */
   Unusual: 3,
+} as const;
+
+export const Origin = {
+  /** `Timed Drop` in Valve's origin list. The default music kits have it. */
+  TimedDrop: 0,
 } as const;

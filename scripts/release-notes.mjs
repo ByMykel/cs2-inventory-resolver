@@ -1,8 +1,4 @@
-// Release notes for every release, manual or from the daily data update.
-//
-//   node scripts/release-notes.mjs <tag> [previous tag]
-//
-// The tag must exist. Without a previous tag, it uses the one before <tag>.
+// node scripts/release-notes.mjs <tag> [previous tag, default: the one before <tag>]
 
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -30,7 +26,6 @@ const MAX_LISTED = 25;
 
 const COMMIT = /^(\w+)(?:\([^)]*\))?(!)?: (.+)$/;
 
-/** Sort commit subjects into sections. Anything that isn't a user-facing change is skipped. */
 export function groupCommits(subjects) {
   const groups = {breaking: [], features: [], fixes: []};
   for (const subject of subjects) {

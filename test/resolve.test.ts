@@ -16,7 +16,6 @@ describe('resolveItem with the bundled data', () => {
     [{def_index: 507, paint_index: 38, quality: 3, paint_wear: 0.01, attribute: [STATTRAK]}, 'skin', '★ StatTrak™ Karambit | Fade (Factory New)'],
     [{def_index: 5027, paint_index: 10006, quality: 3, paint_wear: 0.2}, 'skin', '★ Bloodhound Gloves | Charred (Field-Tested)'],
     [{def_index: 507, quality: 3}, 'skin', '★ Karambit'],
-    // Stock MAC-10 with an applied sticker, as sent by the GC
     [{def_index: 17, quality: 4, style: null, stickers: [{sticker_id: 6981}], attribute: [attr(113, 6981), attr(290, 2)]}, 'weapon', 'MAC-10'],
     [{def_index: 1314, attribute: [attr(166, 3), STATTRAK]}, 'music_kit', 'StatTrak™ Music Kit | Daniel Sadowski, Crimson Assault'],
     [{def_index: 1314, quality: 9, attribute: [attr(166, 38), STATTRAK, attr(81, 1)]}, 'music_kit', 'StatTrak™ Music Kit | Skog, III-Arena'],
@@ -43,17 +42,68 @@ describe('resolveItem with the bundled data', () => {
   it('returns the full result shape', () => {
     expect(resolveItem({def_index: 7, paint_index: 282, paint_wear: 0.3})).toEqual({
       name: 'AK-47 | Redline (Field-Tested)',
+      display_name: 'AK-47 | Redline (Field-Tested)',
       image: expect.stringMatching(/^https:\/\//),
       entity: 'skin',
       rarity: {id: 'rarity_legendary_weapon', name: 'Classified', color: '#d32ce6'},
       marketable: true,
+      stattrak: false,
+      souvenir: false,
+      wear: 'Field-Tested',
+      movable: true,
       restriction: null,
       restriction_expires: null,
+      attachments: [],
     });
+  });
+
+  it('resolves the attachments of a real stock MAC-10', () => {
+    const mac10 = {
+      def_index: 17,
+      stickers: [{sticker_id: 6981, slot: 2}],
+      attribute: [attr(113, 6981), attr(290, 2), attr(299, 17)],
+    };
+    expect(resolveItem(mac10)?.attachments).toEqual([
+      expect.objectContaining({entity: 'sticker', slot: 2, id: 6981, name: 'Sticker | NEKiZ | Paris 2023'}),
+      expect.objectContaining({entity: 'keychain', slot: 0, id: 17, name: "Charm | Baby's AK"}),
+    ]);
+  });
+
+  it('cannot change the bundled data through a result', () => {
+    const result = resolveItem({def_index: 7, paint_index: 282})!;
+    expect(() => {
+      result.rarity!.color = 'changed';
+    }).toThrow(TypeError);
+    expect(resolveItem({def_index: 7, paint_index: 282})?.rarity?.color).toBe('#d32ce6');
   });
 
   it('returns null for an unknown item', () => {
     expect(resolveItem({def_index: 999999})).toBeNull();
+  });
+});
+
+describe('resolveItem in Chinese', () => {
+  const knife = {def_index: 507, quality: 3, attribute: [attr(80, 0)]};
+  it.each<[string, RawItem, string]>([
+    ['skin', {def_index: 7, paint_index: 282, paint_wear: 0.3}, 'AK-47 | 红线 (久经沙场)'],
+    ['StatTrak™ skin', {def_index: 7, paint_index: 282, paint_wear: 0.3, attribute: [attr(80, 0)]}, 'AK-47（StatTrak™） | 红线 (久经沙场)'],
+    ['Souvenir skin', {def_index: 7, paint_index: 282, paint_wear: 0.1, attribute: [attr(140, 1)]}, 'AK-47（纪念品） | 红线 (略有磨损)'],
+    ['StatTrak™ knife without a skin', knife, '爪子刀（★ StatTrak™）'],
+    ['sticker', {def_index: 1209, stickers: [{sticker_id: 6981}]}, '印花 | NEKiZ | 2023年巴黎锦标赛'],
+  ])('%s', (_, item, expected) => {
+    const result = resolveItem(item, {language: 'zh-CN'});
+    expect(result?.display_name).toBe(expected);
+    expect(result?.name).toBe(resolveItem(item)?.name);
+  });
+
+  it('translates attachments', () => {
+    const mac10 = {def_index: 17, stickers: [{sticker_id: 6981}]};
+    expect(resolveItem(mac10, {language: 'zh-CN'})?.attachments[0]?.display_name).toBe('印花 | NEKiZ | 2023年巴黎锦标赛');
+  });
+
+  it('rejects languages it does not have', () => {
+    // @ts-expect-error not a Language
+    expect(() => resolveItem({def_index: 7}, {language: 'xx'})).toThrow('Unsupported language "xx"');
   });
 });
 

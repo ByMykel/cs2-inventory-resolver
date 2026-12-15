@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {decorateSkinName, getWearName} from '../src/naming.js';
+import {decorateSkinName, getWear, getWearName} from '../src/naming.js';
 import {attr} from './helpers.js';
 
 const STATTRAK = attr(80, 0);
@@ -47,5 +47,16 @@ describe('decorateSkinName', () => {
     ['a skin without paint_wear', 'AK-47 | Redline', {def_index: 7, paint_index: 282}, 'AK-47 | Redline'],
   ])('names %s', (_, base, item, expected) => {
     expect(decorateSkinName(base, item)).toBe(expected);
+  });
+});
+
+describe('getWear', () => {
+  it('is the wear of a skin', () => {
+    expect(getWear({def_index: 7, paint_index: 282, paint_wear: 0.3})).toBe('Field-Tested');
+  });
+
+  it('is null without a skin or a paint_wear', () => {
+    expect(getWear({def_index: 507, paint_wear: 0.3})).toBeNull();
+    expect(getWear({def_index: 7, paint_index: 282})).toBeNull();
   });
 });

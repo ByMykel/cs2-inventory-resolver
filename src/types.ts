@@ -1,3 +1,7 @@
+import type {Language} from './languages.js';
+
+export type {Language};
+
 export type ItemEntity =
   | 'skin'
   | 'weapon'
@@ -24,21 +28,50 @@ export type Restriction = 'market_listed' | 'trade_protected';
 export interface Rarity {
   id: string;
   name: string;
-  /** Hex color, like `#d32ce6`. */
   color: string;
+}
+
+export interface ResolveOptions {
+  /** The language of `display_name`. `name` is always English. */
+  language?: Language;
+}
+
+export type Wear = 'Factory New' | 'Minimal Wear' | 'Field-Tested' | 'Well-Worn' | 'Battle-Scarred';
+
+export interface Attachment {
+  entity: Extract<ItemEntity, 'sticker' | 'patch' | 'keychain' | 'highlight' | 'sticker_slab'>;
+  /** Sticker slot, or `0` for the charm. */
+  slot: number;
+  id: number;
+  /** `null` when the id isn't in the bundled data. */
+  name: string | null;
+  display_name: string | null;
+  image: string | null;
+  rarity: Rarity | null;
+  marketable: boolean;
 }
 
 export interface ResolvedItem {
   /** The Steam Community Market name, like `StatTrak™ AK-47 | Redline (Field-Tested)`. */
   name: string;
+  /** `name` in the requested language, or in English if there's no translation. */
+  display_name: string;
   image: string;
   entity: ItemEntity;
   rarity: Rarity | null;
   /** Genuine skins are never marketable, whatever the data says. */
   marketable: boolean;
+  stattrak: boolean;
+  souvenir: boolean;
+  /** `null` for items without a skin, including knives without one. */
+  wear: Wear | null;
+  /** If it can be moved into or out of a storage unit. */
+  movable: boolean;
   restriction: Restriction | null;
   /** ISO 8601. Always `null` for `'market_listed'`: it stays until it sells. */
   restriction_expires: string | null;
+  /** Stickers by slot, then the charm. */
+  attachments: Attachment[];
 }
 
 /** The fields of the GC's `CSOEconItem` that the resolver reads. */
@@ -50,8 +83,10 @@ export interface RawItem {
   paint_wear?: number;
   /** For pets, the breed color. */
   style?: number | null;
-  stickers?: {sticker_id?: number}[];
-  attribute?: {def_index: number; value_bytes?: Buffer}[];
+  /** Default music kits have origin `0`. */
+  origin?: number;
+  stickers?: {sticker_id?: number; slot?: number}[];
+  attribute?: {def_index: number; value_bytes?: Uint8Array}[];
 }
 
 export interface ItemEntry {
@@ -65,6 +100,9 @@ export interface ItemEntry {
  * `data/inventory.json`. `skins` is keyed by `def_index`, then `paint_index`
  * (`"null"` for knives without a skin); everything else by a single id.
  */
+/** `data/names/<language>.json`: English name → translated name, only where they differ. */
+export type NameTable = Record<string, string>;
+
 export interface InventoryData {
   skins: Record<string, Record<string, ItemEntry>>;
   crates: Record<string, ItemEntry>;
