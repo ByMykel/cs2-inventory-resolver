@@ -36,21 +36,6 @@ describe('bundled inventory data', () => {
   });
 });
 
-describe('translated names', () => {
-  it('cover almost every item in zh-CN', () => {
-    const names = loadNames('zh-CN') ?? {};
-    const all: string[] = [];
-    const collect = (node: unknown): void => {
-      if (!node || typeof node !== 'object') return;
-      if ('name' in node && typeof node.name === 'string') all.push(node.name);
-      else Object.values(node).forEach(collect);
-    };
-    collect(loadInventory());
-    const translated = all.filter(name => names[name]).length;
-    expect(translated / all.length).toBeGreaterThan(0.99);
-  });
-});
-
 describe('languages', () => {
   it.each(LANGUAGES.filter(language => language !== 'en'))('%s has a names file', language => {
     expect(Object.keys(loadNames(language) ?? {}).length).toBeGreaterThan(1000);

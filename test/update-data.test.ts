@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {buildNames} from '../scripts/update-data.mjs';
 
 const input = (overrides = {}) => ({
@@ -19,11 +19,14 @@ describe('buildNames', () => {
     });
   });
 
-  it('fails when one English name has two translations', () => {
+  it('keeps the first translation when one English name has two, and warns', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const conflicting = input({
       inventory: {stickers: {'1': {name: 'Sticker | A'}, '3': {name: 'Sticker | A'}}},
       translatedInventory: {stickers: {'1': {name: '印花 | A'}, '3': {name: '印花 | B'}}},
     });
-    expect(() => buildNames(conflicting)).toThrow('Two translations for "Sticker | A"');
+    expect(buildNames(conflicting)['Sticker | A']).toBe('印花 | A');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Two translations for "Sticker | A"'));
+    warn.mockRestore();
   });
 });

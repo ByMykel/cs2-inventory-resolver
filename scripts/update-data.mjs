@@ -24,13 +24,14 @@ function pairInventory(en, translated, add) {
 // Keyed by English name, not id: full skin names ("StatTrak™ … (Field-Tested)") only exist
 // in skins_not_grouped, already in each language's word order.
 export function buildNames({inventory, translatedInventory, skins, translatedSkins}) {
+  /** @type {Record<string, string>} */
   const names = {};
   const add = (english, translated) => {
     if (typeof translated !== 'string' || !translated || translated === english) return;
-    if (names[english] !== undefined && names[english] !== translated) {
-      throw new Error(`Two translations for "${english}": "${names[english]}" and "${translated}"`);
+    if (names[english] === undefined) names[english] = translated;
+    else if (names[english] !== translated) {
+      console.warn(`Two translations for "${english}", keeping "${names[english]}" over "${translated}"`);
     }
-    names[english] = translated;
   };
 
   pairInventory(inventory, translatedInventory, add);
