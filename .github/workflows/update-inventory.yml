@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # release notes compare against the previous tag
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -53,17 +55,11 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Snapshot previous state
-        if: steps.diff.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
-          git show HEAD:data/inventory.json > "$RUNNER_TEMP/inventory.old.json"
-          echo "PREV_VERSION=v$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
-
-      - name: Install, build and test
+      - name: Install, check, build and test
         if: steps.diff.outputs.changed == 'true'
         run: |
           npm ci
+          npm run typecheck
           npm run build
           npm test
 
@@ -89,12 +85,7 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          node scripts/release-notes.mjs \
-            "$RUNNER_TEMP/inventory.old.json" \
-            data/inventory.json \
-            "$PREV_VERSION" \
-            "${{ steps.version.outputs.version }}" \
-            > "$RUNNER_TEMP/release-notes.md"
+          node scripts/release-notes.mjs "${{ steps.version.outputs.version }}" > "$RUNNER_TEMP/release-notes.md"
           cat "$RUNNER_TEMP/release-notes.md"
 
       - name: Push commits and tag

@@ -1,149 +1,182 @@
-// Generates GitHub release notes by diffing two inventory.json snapshots.
+// Release notes for every release, manual or from the daily data update.
 //
-// Usage: node scripts/release-notes.mjs <old.json> <new.json> [prevTag] [newTag]
+//   node scripts/release-notes.mjs <tag> [previous tag]
 //
-// Writes markdown to stdout. The compare link is emitted only when both tags
-// are given and GITHUB_REPOSITORY is set.
+// The tag must exist. Without a previous tag, it uses the one before <tag>.
 
-import { readFileSync } from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 
-// Categories keyed by defindex -> paintindex instead of a flat id.
-const NESTED = new Set(['skins']);
-
-const SINGULAR = {
-  skins: 'skin',
-  crates: 'crate',
-  collectibles: 'collectible',
-  stickers: 'sticker',
-  graffiti: 'graffiti',
-  music_kits: 'music kit',
-  keychains: 'keychain',
-  highlights: 'highlight',
-  agents: 'agent',
-  patches: 'patch',
-  keys: 'key',
-  sticker_slabs: 'sticker slab',
-  tools: 'tool',
-  pets: 'pet',
-  base_weapons: 'stock weapon'
+const CATEGORIES = {
+  skins: 'Skins',
+  base_weapons: 'Weapons',
+  stickers: 'Stickers',
+  sticker_slabs: 'Sticker slabs',
+  patches: 'Patches',
+  graffiti: 'Graffiti',
+  keychains: 'Charms',
+  highlights: 'Souvenir charms',
+  music_kits: 'Music kits',
+  agents: 'Agents',
+  crates: 'Crates',
+  keys: 'Keys',
+  collectibles: 'Collectibles',
+  tools: 'Tools',
+  pets: 'Pets',
 };
 
-const MAX_LISTED = 15;
+const MAX_LISTED = 25;
 
-const label = (change, count) => {
-  const category = change.category ?? change;
-  const singular = SINGULAR[category] ?? category.replace(/_/g, ' ');
-  const plural = singular === 'graffiti' ? 'graffiti' : `${singular}s`;
-  const base = `${count} ${count === 1 ? singular : plural}`;
-  if (!change.mirroredBy) return base;
+const COMMIT = /^(\w+)(?:\([^)]*\))?(!)?: (.+)$/;
 
-  const mirror = SINGULAR[change.mirroredBy] ?? change.mirroredBy;
-  // "579 stickers (and matching sticker slabs)"
-  return `${base} (and matching ${mirror}s)`;
-};
-
-// Flattens one category into a Map of stable key -> display name.
-function entries(category, value) {
-  const flat = new Map();
-  if (!value || typeof value !== 'object') return flat;
-
-  if (NESTED.has(category)) {
-    for (const [defindex, paints] of Object.entries(value)) {
-      if (!paints || typeof paints !== 'object') continue;
-      for (const [paintindex, item] of Object.entries(paints)) {
-        flat.set(`${defindex}/${paintindex}`, item?.name ?? `${defindex}/${paintindex}`);
-      }
-    }
-    return flat;
+/** Sort commit subjects into sections. Anything that isn't a user-facing change is skipped. */
+export function groupCommits(subjects) {
+  const groups = {breaking: [], features: [], fixes: []};
+  for (const subject of subjects) {
+    const match = COMMIT.exec(subject);
+    if (!match) continue;
+    const [, type, bang, description] = match;
+    const line = description[0].toUpperCase() + description.slice(1);
+    if (bang) groups.breaking.push(line);
+    else if (type === 'feat') groups.features.push(line);
+    else if (type === 'fix' || type === 'perf') groups.fixes.push(line);
   }
+  return groups;
+}
 
-  for (const [id, item] of Object.entries(value)) {
-    flat.set(id, item?.name ?? id);
+// skins is keyed by def_index, then paint_index. Everything else by one id.
+function flatten(category, table = {}) {
+  if (category !== 'skins') return new Map(Object.entries(table));
+  const flat = new Map();
+  for (const [defIndex, paints] of Object.entries(table)) {
+    for (const [paintIndex, item] of Object.entries(paints)) flat.set(`${defIndex}/${paintIndex}`, item);
   }
   return flat;
 }
 
-function diff(oldData, newData) {
-  const categories = [...new Set([...Object.keys(oldData), ...Object.keys(newData)])];
-  const result = [];
+function changedFields(before, after) {
+  return ['name', 'image', 'rarity', 'marketable'].filter(
+    field => JSON.stringify(before[field]) !== JSON.stringify(after[field]),
+  );
+}
 
+export function diffInventory(oldData, newData) {
+  const categories = [...new Set([...Object.keys(CATEGORIES), ...Object.keys(oldData), ...Object.keys(newData)])];
+  const diff = [];
   for (const category of categories) {
-    const before = entries(category, oldData[category]);
-    const after = entries(category, newData[category]);
-
-    const added = [...after].filter(([key]) => !before.has(key)).map(([key, name]) => ({ key, name }));
-    const removed = [...before].filter(([key]) => !after.has(key)).map(([key, name]) => ({ key, name }));
-
-    if (added.length || removed.length) result.push({ category, added, removed });
+    const before = flatten(category, oldData[category]);
+    const after = flatten(category, newData[category]);
+    let added = [...after].filter(([key]) => !before.has(key)).map(([, item]) => item.name);
+    let removed = [...before].filter(([key]) => !after.has(key)).map(([, item]) => item.name);
+    // Same name under a new id: upstream renumbered it, it wasn't really removed.
+    const moved = added.filter(name => removed.includes(name));
+    added = added.filter(name => !moved.includes(name));
+    removed = removed.filter(name => !moved.includes(name));
+    const updated = [...after]
+      .filter(([key]) => before.has(key))
+      .map(([key, item]) => ({item, before: before.get(key), fields: changedFields(before.get(key), item)}))
+      .filter(change => change.fields.length)
+      .map(({item, before: old, fields}) =>
+        fields.includes('name') ? `${old.name} → ${item.name}` : `${item.name} (${fields.join(', ')})`,
+      )
+      .concat(moved.map(name => `${name} (id)`));
+    if (added.length || removed.length || updated.length) {
+      diff.push({category, label: CATEGORIES[category] ?? category, added, removed, updated});
+    }
   }
-
-  return result;
+  return foldSlabs(diff);
 }
 
-// Every sticker has a matching sticker slab, so a capsule release shows up
-// twice. Fold the mirror into the primary category when both sides changed
-// identically - if they ever diverge, keep them separate so it is visible.
-function foldMirrored(changes, primary, mirror) {
-  const a = changes.find((c) => c.category === primary);
-  const b = changes.find((c) => c.category === mirror);
-  if (!a || !b) return changes;
-
-  const keys = (items) => items.map((i) => i.key).sort().join(',');
-  const identical = keys(a.added) === keys(b.added) && keys(a.removed) === keys(b.removed);
-  if (!identical) return changes;
-
-  a.mirroredBy = mirror;
-  return changes.filter((c) => c !== b);
+// Every sticker has a sticker slab with the same name, so new stickers show up
+// twice. Merge both rows when they changed the same way.
+function foldSlabs(diff) {
+  const stickers = diff.find(d => d.category === 'stickers');
+  const slabs = diff.find(d => d.category === 'sticker_slabs');
+  if (!stickers || !slabs) return diff;
+  const same = ['added', 'removed', 'updated'].every(k => stickers[k].length === slabs[k].length);
+  if (!same) return diff;
+  stickers.label = 'Stickers and sticker slabs';
+  return diff.filter(d => d !== slabs);
 }
 
-const [, , oldPath, newPath, prevTag, newTag] = process.argv;
-
-if (!oldPath || !newPath) {
-  console.error('usage: release-notes.mjs <old.json> <new.json> [prevTag] [newTag]');
-  process.exit(1);
-}
-
-const oldData = JSON.parse(readFileSync(oldPath, 'utf8'));
-const newData = JSON.parse(readFileSync(newPath, 'utf8'));
-const changes = foldMirrored(diff(oldData, newData), 'stickers', 'sticker_slabs');
-
-const lines = ['## Inventory data update', ''];
-
-const added = changes.filter((c) => c.added.length);
-const removed = changes.filter((c) => c.removed.length);
-
-if (!added.length && !removed.length) {
-  // Upstream can change an item's image, rarity or market flags without
-  // adding or removing anything.
-  lines.push('**Changed** — item metadata only, no items added or removed');
-} else {
-  if (added.length) {
-    lines.push(`**Added** — ${added.map((c) => label(c, c.added.length)).join(', ')}`);
+function list(title, rows, field) {
+  const groups = rows.filter(row => row[field].length);
+  if (!groups.length) return [];
+  const total = groups.reduce((n, row) => n + row[field].length, 0);
+  const lines = ['', `<details><summary>${title} (${total.toLocaleString('en-US')})</summary>`];
+  for (const row of groups) {
+    lines.push('', `**${row.label}**`, '');
+    lines.push(...row[field].slice(0, MAX_LISTED).map(name => `- ${name}`));
+    const more = row[field].length - MAX_LISTED;
+    if (more > 0) lines.push(`- …and ${more.toLocaleString('en-US')} more`);
   }
-  if (removed.length) {
-    lines.push(`**Removed** — ${removed.map((c) => label(c, c.removed.length)).join(', ')}`);
-  }
-}
-
-if (added.length) {
-  const flat = added.flatMap((c) => c.added.map(({ name }) => `- ${SINGULAR[c.category] ?? c.category}: ${name}`));
-  lines.push('', '<details><summary>New items</summary>', '');
-  lines.push(...flat.slice(0, MAX_LISTED));
-  if (flat.length > MAX_LISTED) lines.push(`- …and ${flat.length - MAX_LISTED} more`);
   lines.push('', '</details>');
+  return lines;
 }
 
-if (removed.length) {
-  const flat = removed.flatMap((c) => c.removed.map(({ name }) => `- ${SINGULAR[c.category] ?? c.category}: ${name}`));
-  lines.push('', '<details><summary>Removed items</summary>', '');
-  lines.push(...flat.slice(0, MAX_LISTED));
-  if (flat.length > MAX_LISTED) lines.push(`- …and ${flat.length - MAX_LISTED} more`);
-  lines.push('', '</details>');
+export function buildNotes({commits, diff, repo, tag, previousTag}) {
+  const lines = [];
+  const section = (title, items) => {
+    if (!items.length) return;
+    lines.push(`## ${title}`, '', ...items.map(item => `- ${item}`), '');
+  };
+
+  section('Breaking changes', commits.breaking);
+  section('Features', commits.features);
+  section('Fixes', commits.fixes);
+
+  if (diff?.length) {
+    const count = n => (n ? n.toLocaleString('en-US') : '');
+    lines.push('## Item data', '', '| | Added | Removed | Updated |', '|---|--:|--:|--:|');
+    for (const row of diff) {
+      lines.push(`| ${row.label} | ${count(row.added.length)} | ${count(row.removed.length)} | ${count(row.updated.length)} |`);
+    }
+    lines.push(...list('Added items', diff, 'added'));
+    lines.push(...list('Removed items', diff, 'removed'));
+    lines.push(...list('Updated items', diff, 'updated'));
+    lines.push('');
+  }
+
+  if (!lines.length) lines.push('No changes.', '');
+
+  if (previousTag) {
+    lines.push(`**Full changelog**: [${previousTag}...${tag}](https://github.com/${repo}/compare/${previousTag}...${tag})`);
+  }
+  return lines.join('\n').trim() + '\n';
 }
 
-if (prevTag && newTag && process.env.GITHUB_REPOSITORY) {
-  const url = `https://github.com/${process.env.GITHUB_REPOSITORY}/compare/${prevTag}...${newTag}`;
-  lines.push('', `**Compare:** ${url}`);
+function git(...args) {
+  return execFileSync('git', args, {encoding: 'utf8', maxBuffer: 256 * 1024 * 1024}).trim();
 }
 
-console.log(lines.join('\n'));
+function inventoryAt(ref) {
+  return JSON.parse(git('show', `${ref}:data/inventory.json`));
+}
+
+function main() {
+  const [tag, previousArg] = process.argv.slice(2);
+  if (!tag) {
+    console.error('usage: node scripts/release-notes.mjs <tag> [previous tag]');
+    process.exit(1);
+  }
+
+  let previousTag = previousArg;
+  if (!previousTag) {
+    try {
+      previousTag = git('describe', '--tags', '--abbrev=0', `${tag}^`);
+    } catch {
+      previousTag = undefined; // first release
+    }
+  }
+
+  const range = previousTag ? `${previousTag}..${tag}` : tag;
+  const commits = groupCommits(git('log', '--format=%s', range).split('\n').filter(Boolean));
+  const diff = previousTag ? diffInventory(inventoryAt(previousTag), inventoryAt(tag)) : [];
+  const {url} = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).repository;
+  const repo = url.match(/github\.com\/(.+?)(?:\.git)?$/)[1];
+
+  process.stdout.write(buildNotes({commits, diff, repo, tag, previousTag}));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
