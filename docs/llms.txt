@@ -28,11 +28,11 @@ const item = resolveItem({ def_index: 7, paint_index: 282, paint_wear: 0.3 });
     "display_name": "AK-47 | Redline (Field-Tested)",
     "image": "https://community.akamai.steamstatic.com/economy/image/...",
     "entity": "skin",
-    "rarity": { "id": "rarity_legendary_weapon", "name": "Classified", "color": "#d32ce6" },
+    "rarity": { "id": "rarity_legendary_weapon", "name": "Classified", "display_name": "Classified", "color": "#d32ce6" },
     "marketable": true,
     "stattrak": false,
     "souvenir": false,
-    "wear": "Field-Tested",
+    "wear": { "id": "SFUI_InvTooltip_Wear_Amount_2", "name": "Field-Tested", "display_name": "Field-Tested" },
     "movable": true,
     "restriction": null,
     "restriction_expires": null,
@@ -95,11 +95,11 @@ The fields of the Game Coordinator's `CSOEconItem` that it reads. Any other fiel
 - `display_name` (string): `name` in the requested language. The same as `name` in English, or when there's no translation.
 - `image` (string): the image URL.
 - `entity` (ItemEntity): what kind of item it is.
-- `rarity` (Rarity | null): `{ id, name, color }`, like `{ id: "rarity_legendary_weapon", name: "Classified", color: "#d32ce6" }`. `null` for items without one, like keys.
+- `rarity` (Rarity | null): `{ id, name, display_name, color }`, like `{ id: "rarity_legendary_weapon", name: "Classified", display_name: "Classified", color: "#d32ce6" }`. `null` for items without one, like keys.
 - `marketable` (boolean): if it can be sold on the Steam Community Market. Genuine skins can't.
 - `stattrak` (boolean): if it's StatTrak™: skins, knives and music kits.
 - `souvenir` (boolean): if it's a Souvenir skin.
-- `wear` (Wear | null): `"Factory New"`, `"Minimal Wear"`, `"Field-Tested"`, `"Well-Worn"` or `"Battle-Scarred"`. `null` for items without a skin.
+- `wear` (Wear | null): `{ id, name, display_name }`, like `{ id: "SFUI_InvTooltip_Wear_Amount_2", name: "Field-Tested", display_name: "久经沙场" }` in Chinese. `name` is one of `"Factory New"`, `"Minimal Wear"`, `"Field-Tested"`, `"Well-Worn"` or `"Battle-Scarred"`; the ids go from `SFUI_InvTooltip_Wear_Amount_0` to `_4`, the same as in CSGO-API. `null` for items without a skin.
 - `movable` (boolean): if it can be moved into or out of a storage unit.
 - `restriction` (Restriction | null): what is blocking this item right now.
 - `restriction_expires` (string | null): when the restriction ends, as an ISO 8601 date.
@@ -138,7 +138,7 @@ Only skins, weapons and agents have attachments. The stickers come first, in the
 
 ### Rarity
 
-`{ id, name, color }`. The same tier has a different name for skins, agents and everything else:
+`{ id, name, display_name, color }`. `name` is English, `display_name` is in the requested language. The same tier has a different name for skins, agents and everything else:
 
 - Skins: Consumer Grade (`rarity_common_weapon`, #b0c3d9), Industrial Grade (`rarity_uncommon_weapon`, #5e98d9), Mil-Spec Grade (`rarity_rare_weapon`, #4b69ff), Restricted (`rarity_mythical_weapon`, #8847ff), Classified (`rarity_legendary_weapon`, #d32ce6), Covert (`rarity_ancient_weapon`, #eb4b4b), Contraband (`rarity_contraband_weapon`, #e4ae39). Weapons without a skin: Stock (`rarity_default_weapon`, #ded6cc).
 - Agents: Distinguished (`rarity_rare_character`), Exceptional (`rarity_mythical_character`), Superior (`rarity_legendary_character`), Master (`rarity_ancient_character`).
