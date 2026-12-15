@@ -46,10 +46,13 @@
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "vitest": "^3.0.0"
   }

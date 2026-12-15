@@ -7,6 +7,7 @@ The goal: an app that reads a CS2 inventory should never need to know an attribu
 ## Before a change is done
 
 ```
+npm run format
 npm run typecheck
 npm test
 npm run build
