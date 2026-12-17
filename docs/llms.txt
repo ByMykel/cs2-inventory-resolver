@@ -219,4 +219,4 @@ With their names in `items_game.txt`:
 
 ## Data updates
 
-The data is a copy of `inventory.json` from CSGO-API (https://bymykel.github.io/CSGO-API/llms.txt). It's checked every day, together with the translated names, and each change is a new patch version, so `npm update` gets you the new items.
+The data is a copy of `inventory.json` from CSGO-API (https://bymykel.github.io/CSGO-API/llms.txt). It's updated whenever CSGO-API is, together with the translated names, and each change is a new patch version, so `npm update` gets you the new items.

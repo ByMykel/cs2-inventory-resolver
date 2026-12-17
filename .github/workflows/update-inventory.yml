@@ -1,8 +1,8 @@
 name: Update inventory data
 
 on:
-  schedule:
-    - cron: '0 6 * * *' # Every day at 06:00 UTC
+  repository_dispatch:
+    types: [csgo-api-updated]
   workflow_dispatch:
 
 concurrency:

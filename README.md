@@ -96,7 +96,7 @@ Types only exist in TypeScript. Every field is explained in the [API reference](
 
 ## Item data
 
-Names (in every supported language), images, rarities and marketability come from [CSGO-API](https://github.com/ByMykel/CSGO-API) and ship with the package, so there are no network calls. The data is checked every day, and each change is published as a new patch version, so `npm update` gets you the new items.
+Names (in every supported language), images, rarities and marketability come from [CSGO-API](https://github.com/ByMykel/CSGO-API) and ship with the package, so there are no network calls. The data is updated whenever CSGO-API is, and each change is published as a new patch version, so `npm update` gets you the new items.
 
 ## License
 

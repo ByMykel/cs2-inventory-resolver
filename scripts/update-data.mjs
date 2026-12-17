@@ -1,12 +1,27 @@
+import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/languages.ts';
 
-const API = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api';
+const REPO = 'ByMykel/CSGO-API';
 const REQUIRED = ['skins', 'crates', 'stickers', 'keychains', 'agents'];
 
-async function download(language, file) {
-  const res = await fetch(`${API}/${language}/${file}`);
+// Branch URLs are cached for 5 minutes, so right after a push they still serve the old data.
+function latestCommit() {
+  const output = execFileSync(
+    'git',
+    ['ls-remote', `https://github.com/${REPO}.git`, 'refs/heads/main'],
+    { encoding: 'utf8' },
+  );
+  const [sha] = output.split('\t');
+  if (!sha) throw new Error(`${REPO}: main branch not found`);
+  return sha;
+}
+
+async function download(commit, language, file) {
+  const res = await fetch(
+    `https://raw.githubusercontent.com/${REPO}/${commit}/public/api/${language}/${file}`,
+  );
   if (!res.ok) throw new Error(`${language}/${file}: ${res.status}`);
   return res.json();
 }
@@ -47,9 +62,10 @@ export function buildNames({ inventory, translatedInventory, skins, translatedSk
 }
 
 async function main() {
+  const commit = latestCommit();
   const [inventory, skins] = await Promise.all([
-    download('en', 'inventory.json'),
-    download('en', 'skins_not_grouped.json'),
+    download(commit, 'en', 'inventory.json'),
+    download(commit, 'en', 'skins_not_grouped.json'),
   ]);
   const missing = REQUIRED.filter(key => !Object.keys(inventory[key] ?? {}).length);
   if (missing.length) throw new Error(`inventory.json is missing ${missing.join(', ')}`);
@@ -59,8 +75,8 @@ async function main() {
 
   for (const language of LANGUAGES.filter(language => language !== DEFAULT_LANGUAGE)) {
     const [translatedInventory, translatedSkins] = await Promise.all([
-      download(language, 'inventory.json'),
-      download(language, 'skins_not_grouped.json'),
+      download(commit, language, 'inventory.json'),
+      download(commit, language, 'skins_not_grouped.json'),
     ]);
     const names = buildNames({ inventory, translatedInventory, skins, translatedSkins });
     await writeFile(`data/names/${language}.json`, JSON.stringify(names) + '\n');
