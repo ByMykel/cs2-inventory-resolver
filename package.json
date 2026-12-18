@@ -51,9 +51,9 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.3",
-    "vitest": "^3.0.0"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
