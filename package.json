@@ -47,6 +47,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "docs": "npx --yes github:ByMykel/littledocs build docs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
