@@ -12,7 +12,7 @@ export default {
   ],
   links: [
     { label: 'npm', url: 'https://www.npmjs.com/package/cs2-inventory-resolver', icon: 'npm' },
-    { label: 'Privacy', url: 'https://bymykel.com/privacy/', icon: 'shield', sameTab: true },
+    { label: 'Privacy', url: 'https://bymykel.com/privacy/', icon: 'privacy-policy', sameTab: true },
   ],
   footer:
     'Not affiliated with Valve. Counter-Strike is a trademark of Valve Corporation. All game content, including names, images and data, belongs to Valve or its respective owners. Source on <a href="https://github.com/ByMykel/cs2-inventory-resolver">GitHub</a>.',
